@@ -1,0 +1,213 @@
+\section{A Unified Framework}
+\label{sec:framework}
+
+Papers in this area describe their contributions in incompatible vocabularies:
+one speaks of ``decoding heads,'' another of ``early exit,'' a third of ``retrieval
+from a datastore.'' They are nonetheless instances of a single template. This
+section makes that template precise, so that the rest of the survey can classify
+methods by \emph{which slot they fill} rather than by which metaphor they chose.
+
+\subsection{The speculative decoding step}
+
+Let $\Mp$ be the \emph{target} model whose output distribution we are contractually
+obliged to reproduce, over a vocabulary $\V$. Write $p(\cdot \mid \xx)$ for its
+next-token distribution given context $\xx$. Ordinary autoregressive decoding draws
+$x_{t+1} \sim p(\cdot \mid \xx_{\leq t})$ and repeats; each draw costs one full
+forward pass of $\Mp$.
+
+\begin{definition}[Speculative decoding step]
+\label{def:step}
+A speculative decoding step is a triple $(\mathcal{Q}, \mathcal{S}, \mathcal{A})$:
+\begin{itemize}
+  \item a \textbf{proposal mechanism} $\mathcal{Q}$ that, given $\xx$, produces a
+        set of candidate continuations together with the probabilities
+        $q(\cdot \mid \cdot)$ it assigned them;
+  \item a \textbf{candidate structure} $\mathcal{S}$ --- the shape of that set,
+        either a single chain of $\gam$ tokens or, more generally, a rooted token
+        tree $T$;
+  \item an \textbf{acceptance rule} $\mathcal{A}$ that, given the target's
+        distributions at every candidate position, returns a prefix (a root-to-node
+        path in $T$) to commit, plus one additional token.
+\end{itemize}
+\end{definition}
+
+The step is useful because of an asymmetry in how accelerators execute
+$\Mp$. Verifying $\gam$ candidate positions requires \emph{one} forward pass over a
+length-$\gam$ input rather than $\gam$ sequential passes, and in the
+memory-bound regime characterised in \cref{sec:background} the former costs
+approximately what a single-token pass costs. The candidate positions are known in
+advance, so the causal mask can be arranged --- flat for a chain, block-structured
+for a tree --- to score all of them simultaneously.
+
+\begin{algorithm}[t]
+\caption{One speculative decoding step with a chain draft. $p$ is the target,
+$q$ the drafter, $\gam$ the speculation length.}
+\label{alg:spec}
+\begin{pseudo}
+\item \kw{input} context $\xx$, speculation length $\gam$
+\item \cmt{1. Draft --- $\gam$ sequential drafter passes}
+\item \kw{for} $i = 1 \ldots \gam$ \kw{do}
+\item \ind $t_i \sim q(\cdot \mid \xx, t_1{:}t_{i-1})$
+\item \cmt{2. Verify --- ONE target pass scores all $\gam+1$ positions}
+\item $p_1, \ldots, p_{\gam+1} \leftarrow \Mp(\xx, t_1{:}t_\gam)$
+\item \cmt{3. Accept --- modified rejection sampling}
+\item \kw{for} $i = 1 \ldots \gam$ \kw{do}
+\item \ind $r \sim \mathrm{Uniform}(0,1)$
+\item \ind \kw{if} $r \leq \min\!\big(1,\ p_i(t_i) / q_i(t_i)\big)$ \kw{then}
+        accept $t_i$
+\item \ind \kw{else}
+\item \indd $t' \sim \mathrm{norm}\big(\max(0,\ p_i - q_i)\big)$
+        \hfill \cmt{residual distribution}
+\item \indd \kw{return} $t_1{:}t_{i-1} \,\|\, t'$
+\item \cmt{all $\gam$ accepted: the verify pass yields a free bonus token}
+\item $t_{\gam+1} \sim p_{\gam+1}$
+\item \kw{return} $t_1{:}t_\gam \,\|\, t_{\gam+1}$
+\end{pseudo}
+\end{algorithm}
+
+\subsection{Correctness}
+
+The acceptance rule in \cref{alg:spec} is what makes speculation respectable: it is
+not an approximation.
+
+\begin{theorem}[Distribution preservation]
+\label{thm:lossless}
+Fix a position with target distribution $p$ and proposal $q$ over $\V$. Let $t \sim q$
+be accepted with probability $\min\{1, p(t)/q(t)\}$, and on rejection let the emitted
+token be drawn from the residual $p^{-}(\cdot) \propto \max\{0,\ p(\cdot) - q(\cdot)\}$.
+Then the emitted token is distributed exactly as $p$.
+\end{theorem}
+
+\begin{proof}
+For any $t \in \V$, the token is emitted either by acceptance or by resampling.
+Acceptance contributes
+$q(t)\min\{1, p(t)/q(t)\} = \min\{q(t), p(t)\}$.
+The total rejection mass is
+$\beta = 1 - \sum_{u} \min\{q(u), p(u)\} = \sum_{u} \max\{0, p(u) - q(u)\}$,
+which is exactly the normaliser of $p^{-}$, so resampling contributes
+$\beta \cdot p^{-}(t) = \max\{0, p(t) - q(t)\}$. Summing,
+\[
+  \min\{q(t), p(t)\} + \max\{0, p(t) - q(t)\} = p(t) . \qedhere
+\]
+\end{proof}
+
+Two consequences are worth stating plainly, because both are routinely misread.
+First, \cref{thm:lossless} holds \emph{for every} $q$: a badly aligned drafter costs
+speed, never quality. Second, it guarantees equality of the \emph{output
+distribution}, not of any particular sampled string --- a speculative run and a
+baseline run with the same seed will generally differ token for token, so
+bitwise-identical output is the wrong acceptance test for an implementation. The
+right test is a statistical one over many samples, a point implementations get wrong
+often enough to be worth a benchmark of its own (\cref{sec:theory}).
+
+\subsection{How much speedup, and what caps it}
+\label{sec:speedup-model}
+
+Let $\acc$ denote the expected per-token acceptance probability, and treat
+acceptances as i.i.d.\ --- an idealisation we revisit below. Let $\cost =
+T_{\text{draft}} / T_{\text{target}}$ be the cost of one drafter pass relative to one
+target pass. With chain drafts of length $\gam$, the number of committed tokens per
+step is $\tok + 1$ where $\tok$ is the number accepted, giving the standard
+geometric-series result
+\begin{equation}
+\label{eq:accepted}
+  \E[\tok + 1] \;=\; \sum_{i=0}^{\gam} \acc^{\,i} \;=\; \frac{1 - \acc^{\,\gam+1}}{1 - \acc},
+\end{equation}
+while the step costs $\gam \cost + 1$ target-pass equivalents. The expected speedup
+over ordinary decoding is therefore
+\begin{equation}
+\label{eq:speedup}
+  \mathcal{S}(\acc, \gam, \cost) \;=\; \frac{1 - \acc^{\,\gam+1}}{(1-\acc)\,(\gam \cost + 1)} .
+\end{equation}
+\Cref{eq:speedup} is the quantity every method in this survey is trying to raise,
+and reading a paper as ``which term does it attack?'' is the most economical way to
+place it. Drafting work (\cref{sec:drafting}) mostly lowers $\cost$; training work
+(\cref{sec:training}) raises $\acc$; tree verification (\cref{sec:verification})
+changes the shape of \cref{eq:accepted} itself.
+
+Two structural facts follow, and they explain most of the disappointment
+practitioners report.
+
+\begin{observation}[The $1/\cost$ ceiling]
+\label{obs:ceiling}
+$\mathcal{S} < \frac{\gam+1}{\gam \cost + 1} < 1/\cost$ for every $\acc < 1$.
+No amount of drafter alignment can buy more than the inverse relative cost of the
+drafter.
+\end{observation}
+
+A drafter running at $\cost = 1/10$ of target cost caps the achievable speedup at
+$10\times$ even with a perfect drafter, and realistic $\acc$ puts the practical
+figure far below that. This is why the field moved so quickly from independent draft
+models (where $\cost \approx 0.05$--$0.2$ is hard to push lower without destroying
+$\acc$) toward drafters that are nearly free --- prediction heads, retrieval, and
+self-drafting, for which $\cost \to 0$ and the ceiling lifts.
+
+\begin{observation}[Interior optimum in $\gam$]
+\label{obs:gamma}
+For $\acc < 1$ and $\cost > 0$, $\mathcal{S}$ is maximised at a finite $\gam^\star$:
+$\E[\tok+1]$ saturates at $1/(1-\acc)$ while the cost $\gam\cost + 1$ grows without
+bound. Speculating further always eventually hurts.
+\end{observation}
+
+$\gam^\star$ depends on $\acc$, which varies \emph{within} a single generation ---
+boilerplate and code are easy to predict, the first token of a novel clause is not.
+Fixed $\gam$ therefore leaves speed on the table, which is the motivation for the
+adaptive schemes catalogued in \cref{sec:systems}.
+
+\subsection{The batching correction}
+\label{sec:batching-correction}
+
+\Cref{eq:speedup} contains an assumption that is invisible in most papers and false
+in most deployments: that verifying $\gam+1$ positions costs the same as verifying
+one. That holds only while the verify pass is memory-bound. Let $B$ be the serving
+batch size and $B^\star$ the hardware's ridge point --- the number of tokens per
+forward pass at which the accelerator crosses from memory-bound to compute-bound. A
+verify pass over a batch of $B$ sequences with $\gam+1$ candidate positions each
+processes $B(\gam+1)$ tokens, so its cost is better modelled as
+\begin{equation}
+\label{eq:speedup-batched}
+  \mathcal{S}_B \;=\; \frac{1 - \acc^{\,\gam+1}}{(1-\acc)\Big(\gam \cost \;+\; \max\big\{1,\ \tfrac{B(\gam+1)}{B^\star}\big\}\Big)} .
+\end{equation}
+For $B(\gam+1) \ll B^\star$ this reduces to \cref{eq:speedup}. For $B(\gam+1) \gg
+B^\star$ the denominator grows linearly in $\gam$ while the numerator saturates, and
+$\mathcal{S}_B \to$ a constant below $1$: speculation becomes a pure tax. The
+crossover sits at $B \approx B^\star/(\gam+1)$, which on current accelerators lands
+at batch sizes well inside the range production systems actually run.
+
+This single correction accounts for the field's most persistent reproducibility
+complaint --- large single-sequence speedups that evaporate under load --- and we
+return to it as a first-class design axis in \cref{sec:systems}. It also explains
+the apparent paradox of the long-context results in \cref{sec:applications}, where
+speculation helps \emph{again} at large batch: with a long enough KV cache, attention
+over that cache re-imposes a memory bottleneck that the $B^\star$ of the weight-bound
+analysis does not capture.
+
+\takeaway{Every method is a choice of proposal, candidate structure, and acceptance
+rule (\cref{def:step}). Exactness is free and independent of drafter quality
+(\cref{thm:lossless}); \emph{speed} is what the drafter buys. The achievable speedup
+is bounded by the inverse relative drafter cost (\cref{obs:ceiling}) and, in a
+batched server, by the ridge point of the accelerator
+(\cref{eq:speedup-batched}) --- the term most algorithm papers omit.}
+
+\subsection{Generalising to trees}
+\label{sec:tree-formal}
+
+Chains waste the verify pass: a single wrong token at position $i$ discards
+positions $i{+}1 \ldots \gam$ even though the target already scored them. Replacing
+the chain with a rooted token tree $T$ hedges across branches. Verification cost
+scales with $|T|$, the node count, since all nodes are scored in one pass under a
+mask that lets each node attend only to its ancestors. The committed output is the
+longest root-to-node path that survives acceptance.
+
+This turns drafting into an explicit allocation problem:
+\begin{equation}
+\label{eq:tree-opt}
+  \max_{T\,:\,|T| \leq N} \ \E\big[\text{depth of accepted path in } T\big],
+\end{equation}
+for a node budget $N$ set by the ridge point of \cref{eq:speedup-batched}. The
+choice of $T$ is exactly where tree-based methods differ: fixed Cartesian-product
+trees, confidence-shaped dynamic trees, and trees optimised offline against a
+hardware cost model. \Cref{sec:verification} treats these in turn. Note that
+\Cref{thm:lossless} extends to trees --- acceptance is applied along the path, with
+the residual distribution taken over the children considered at each node --- so the
+exactness guarantee survives the generalisation intact.

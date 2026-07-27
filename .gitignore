@@ -1,0 +1,29 @@
+# LaTeX build artefacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.loa
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.synctex.gz
+paper/_*.tex
+paper/_*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Large intermediate harvest artefacts. data/papers.yaml, data/seed.yaml and
+# data/stats.json ARE tracked -- they are the reproducible outputs people need.
+data/candidates_*.jsonl
+data/dropped.jsonl

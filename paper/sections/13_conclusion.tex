@@ -1,0 +1,49 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Speculative decoding began as an observation about hardware --- that autoregressive
+decoding leaves most of an accelerator idle --- and became a research programme
+because of a proof. The modified rejection-sampling rule of \cref{thm:lossless} makes
+the acceleration free of quality cost for \emph{any} drafter, which is what
+distinguishes it from every other inference optimisation and what lets it compose
+with all of them. The subsequent literature is best read as a search along the three
+terms of \cref{eq:speedup}: make drafts cheaper, make them more likely to be
+accepted, and stop the whole arrangement from collapsing inside a real serving system.
+
+The first search is largely complete. Drafting has moved from ``find a smaller
+model'' --- capped by \cref{obs:ceiling} and limited by the fact that suitable small
+models rarely exist --- to designs where drafting costs almost nothing: prediction
+heads, early-exit paths through the target, retrieval, and multi-token pretraining
+that dissolves the drafter/target distinction entirely. Verification has settled on
+token trees, with tree shape under a hardware-determined node budget as the live
+design question.
+
+The second search is in better shape than it looks, because the field has identified
+the right objective: acceptance is one minus the total variation distance between
+drafter and target, so drafter training is distribution matching rather than language
+modelling. On-policy distillation follows from that, and online adaptation to live
+traffic --- safe, because exactness bounds the downside to speed alone --- remains
+the most under-exploited idea we found.
+
+The third search is where the field actually stands, and it is unfinished.
+Speculation spends spare arithmetic capacity; batching spends the same capacity; at
+production load there is often none left, and reported single-stream speedups do not
+survive. The honest current answer to ``does speculative decoding help'' is
+\emph{it depends on the regime}: reliably yes for offloaded inference, edge devices,
+and long contexts, where memory pressure persists regardless of batching; contingent
+on load-aware scheduling everywhere else. Long context is the most consequential of
+these, because per-sequence KV traffic does not amortise across a batch and so
+restores the memory-bound premise exactly where production traffic is heading.
+
+Two things would change the field's trajectory more than any new drafting
+architecture. One is a calibrated online predictor of acceptance, which would turn
+the adaptive heuristics of \cref{sec:systems} into decision rules and enable
+per-request speculation within a shared batch. The other is an evaluation convention
+--- speedup as a curve over batch size, with a declared workload mix, a named
+baseline, and a statistical test for any losslessness claim. Neither is glamorous.
+Both are what would let this literature accumulate rather than merely grow.
+
+We have tried to make this survey's own claims checkable in the same spirit: the
+corpus, the harvesting and classification pipeline, the figures, and the source of
+this document are released together, so that its coverage can be audited, its numbers
+recomputed, and its classifications disputed with evidence.

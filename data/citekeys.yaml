@@ -1,0 +1,53 @@
+Accelerating LLM Inference with Staged Speculative Decoding: spector2023accelerating
+Accelerating Large Language Model Decoding with Speculative Sampling: chen2023accelerating
+Better & Faster Large Language Models via Multi-token Prediction: gloeckle2024better
+'Beyond the Speculative Game: A Survey of Speculative Execution in Large Language Models': zhang2024beyond
+Blockwise Parallel Decoding for Deep Autoregressive Models: stern2018blockwise
+Break the Sequential Dependency of LLM Inference Using Lookahead Decoding: fu2024break
+'CLLMs: Consistency Large Language Models': kou2024cllms
+Cascade Speculative Drafting for Even Faster LLM Inference: chen2023cascade
+Decoding Speculative Decoding: yan2024decoding
+DeepSeek-V3 Technical Report: deepseekai2024deepseek
+'DistillSpec: Improving Speculative Decoding via Knowledge Distillation': zhou2023distillspec
+'Distributed Adaptive Speculative Decoding: Accelerating Large Language Model Inference With Context-Aware Draft Selection': patel2026distributed
+'Draft& Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding': zhang2023draft
+'EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees': li2024eagle
+'EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test': li2025eagle
+'EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty': li2024eaglea
+'EdgeLLM: Fast On-Device LLM Inference With Speculative Decoding': xu2024edgellm
+'Efficiency Unleashed: Inference Acceleration for LLM-based Recommender Systems with Speculative Decoding': xi2024efficiency
+? 'Falcon: Faster and Parallel Inference of Large Language Models Through Enhanced
+  Semi-Autoregressive Drafting and Custom-Designed Decoding Tree'
+: gao2024falcon
+Fast Inference from Transformers via Speculative Decoding: leviathan2022fast
+'Hydra: Sequentially-Dependent Draft Heads for Medusa Decoding': ankner2024hydra
+'Inference with Reference: Lossless Acceleration of Large Language Models': yang2023inference
+'Kangaroo: Lossless Self-Speculative Decoding via Double Early Exiting': liu2024kangaroo
+'LLMCad: Fast and Scalable On-device Large Language Model Inference': xu2023llmcad
+'LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding': elhoushi2024layerskip
+'MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding': sadhukhan2024magicdec
+'Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads': cai2024medusa
+'Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits': khisti2024multi
+Multi-candidate Speculative Decoding: yang2024multi
+Online Speculative Decoding: liu2023online
+Optimizing Speculative Decoding for Serving Large Language Models Using Goodput: liu2024optimizing
+'Ouroboros: Generating Longer Drafts Phrase by Phrase for Faster Speculative Decoding': zhao2024ouroboros
+'PAPI: Exploiting Dynamic Parallelism in Large Language Model Decoding with a Processing-In-Memory-Enabled Computing System': he2025papi
+'PEARL: Parallel Speculative Decoding with Adaptive Draft Length': liu2024pearl
+'PipeInfer: Accelerating LLM Inference using Asynchronous Pipelined Speculation': butler2024pipeinfer
+'REST: Retrieval-Based Speculative Decoding': he2023rest
+Recurrent Drafter for Fast Speculative Decoding in Large Language Models: cheng2024recurrent
+'SAM Decoding: Speculative Decoding via Suffix Automaton': hu2024sam
+'SLED: A Speculative LLM Decoding Framework for Efficient Edge Serving': li2025sled
+'SWIFT: On-the-Fly Self-Speculative Decoding for LLM Inference Acceleration': xia2024swift
+'Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding': chen2024sequoia
+'SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices': svirschevski2024specexec
+'SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification': miao2023specinfer
+'SpecInfer: Accelerating Large Language Model Serving with Tree-based Speculative Inference and Verification': miao2024specinfer
+'SpecTr: Fast Speculative Decoding via Optimal Transport': sun2023spectr
+Speculative Decoding with Big Little Decoder: kim2023speculative
+'Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation': xia2022speculative
+The Synergy of Speculative Decoding and Batching in Serving Large Language Models: su2023synergy
+'TriForce: Lossless Acceleration of Long Sequence Generation with Hierarchical Speculative Decoding': sun2024triforce
+'Turning Trash into Treasure: Accelerating Inference of Large Language Models with Token Recycling': luo2024turning
+'Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding': xia2024unlocking

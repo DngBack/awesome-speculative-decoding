@@ -1,0 +1,170 @@
+\section{Drafting: Where Proposals Come From}
+\label{sec:drafting}
+
+The drafter sets both terms that matter in \cref{eq:speedup}: its cost $\cost$ and,
+through its agreement with the target, the acceptance rate $\acc$. These pull against
+each other --- a bigger drafter agrees more but costs more --- and the history of
+this axis is a sequence of attempts to escape the trade-off rather than balance it.
+
+\subsection{Independent draft models}
+\label{sec:draft-independent}
+
+The original formulation \citep{leviathan2022fast,chen2023accelerating} uses a
+separate, smaller model from the same family: \textsc{llama}-68M drafting for
+\textsc{llama}-7B, or T5-small for T5-XXL \citep{xia2022speculative}. The drafter
+must share the target's tokenizer, and its quality is measured not by its own
+perplexity but by how often the target ratifies it.
+
+The appeal is that nothing about the target changes --- no retraining, no
+architectural surgery, no extra memory beyond the drafter's weights. The difficulty
+is that suitable drafters often do not exist. Model families ship at 7B and above;
+a 68M sibling trained on the same data with the same tokenizer is a research
+artifact, not something one finds on a hub. Where the family does provide one, the
+ratio $\cost$ rarely falls below $0.05$, capping speedup by \cref{obs:ceiling} at
+roughly $20\times$ and, after realistic $\acc$, delivering $2$--$3\times$.
+
+A second difficulty is distributional. A small model trained on generic web text
+drafts poorly for a target that has been instruction-tuned and RLHF'd, because the
+two disagree precisely on the stylistic tokens that dominate assistant output. This
+observation is what motivates the training work of \cref{sec:training}, and it is the
+main reason independent drafting has lost ground to the parameter-sharing approaches
+below.
+
+\subsection{Self-drafting: the model as its own drafter}
+\label{sec:draft-self}
+
+If a suitable small model is the problem, one solution is to carve a cheap execution
+path out of the target itself. Three variants recur.
+
+\paragraph{Layer skipping and early exit.} \citet{zhang2023draft} draft by running
+the target with a selected subset of its layers skipped, then verify with the full
+stack --- an approach they call self-speculative decoding. Because drafter and target
+are the same weights, there is no extra memory and no tokenizer mismatch, and the KV
+cache computed during drafting is partially reusable. Choosing \emph{which} layers to
+skip is a combinatorial problem they solve offline by Bayesian optimisation;
+\citet{xia2024swift} later make the selection adaptive at inference time.
+
+The limitation is that a truncated network is not trained to produce usable
+distributions from an intermediate layer. \citet{elhoushi2024layerskip} address this
+directly by changing pretraining: layer dropout plus an early-exit loss make every
+intermediate layer a competent predictor, so exits are accurate enough to draft well.
+\citet{liu2024kangaroo} instead train a small adapter on top of a fixed early exit,
+and add a second early-exit criterion inside the drafting loop itself so the drafter
+stops when it is not confident.
+
+\paragraph{Jacobi and consistency methods.} A different route drops the sequential
+dependency inside the draft. Autoregressive decoding is a fixed point of a nonlinear
+system, so it can be attacked by Jacobi iteration: guess $n$ tokens, refine them all
+in parallel, repeat to convergence. Plain Jacobi rarely converges faster than
+sequential decoding in practice; \citet{fu2024break} make it pay by caching the
+$n$-grams generated along the iteration trajectory and using them as future draft
+candidates, so wasted iterations still contribute. \citet{kou2024cllms} take the
+complementary step of \emph{training} the model so Jacobi iteration converges in few
+steps, distilling the fixed point into the weights.
+
+\paragraph{Trade-off.} Self-drafting removes the memory and availability problems of
+a separate drafter, and its $\cost$ is genuinely low. What it gives up is
+independence: the drafter's errors are correlated with the target's blind spots,
+because they are the same network. Where an independent drafter fails randomly, a
+skipped-layer drafter fails systematically on exactly the inputs that need the full
+depth --- so acceptance degrades on the hard tokens that matter most.
+
+\subsection{Auxiliary prediction heads}
+\label{sec:draft-heads}
+
+The most influential line of work attaches lightweight heads to the target's final
+hidden state and predicts several future tokens directly.
+\citet{cai2024medusa} add $K$ independent feed-forward heads, head $k$ predicting the
+token at offset $k$; the target's backbone runs once and all heads read its output,
+so the marginal drafting cost is a few matrix multiplies. Because the heads are
+mutually independent, their joint proposals form a Cartesian product, which is
+naturally verified as a tree (\cref{sec:verification}).
+
+\textsc{eagle} \citep{li2024eaglea} identifies why the naive version underperforms:
+predicting tokens at offset $k{>}1$ from a single hidden state is ill-posed, because
+the intervening token is unknown and the feature that would encode it is missing. Its
+fix is to autoregress in \emph{feature} space --- the drafter predicts the target's
+next hidden state, then decodes a token from it, feeding the predicted feature
+forward. This restores the sequential information flow at a fraction of the cost and
+raises accepted length substantially. \citet{li2024eagle} add dynamic, confidence-shaped
+draft trees; the third iteration \citep{li2025eagle} removes the feature-prediction
+objective in favour of direct token prediction over fused multi-layer features,
+reporting that this is what allows the drafter to keep improving with more training
+data rather than saturating.
+
+Between these sit variants that restore sequential dependence more cheaply:
+\citet{ankner2024hydra} make Medusa's heads depend on each other,
+and \citet{cheng2024recurrent} use a single recurrent drafter head instead of $K$
+independent ones, cutting parameters while keeping the dependency.
+\citet{gao2024falcon} push the same idea toward semi-autoregressive drafting with a
+custom-designed decoding tree.
+
+Heads are now the default for high-performance open implementations, for a reason
+visible in \cref{eq:speedup}: they drive $\cost$ toward the cost of a few GEMMs while
+keeping $\acc$ high, which is the only way to approach the $1/\cost$ ceiling rather
+than merely trade against it. The cost is training --- heads must be trained per
+target model, on data resembling the deployment distribution.
+
+\subsection{Retrieval, \texorpdfstring{$n$}{n}-grams, and model-free drafting}
+\label{sec:draft-retrieval}
+
+The cheapest possible drafter runs no neural network at all. If the continuation is
+likely to appear verbatim somewhere --- in the prompt, in a retrieved document, in
+the text generated so far --- it can simply be copied.
+
+\citet{yang2023inference} observe that in summarisation, editing, and
+retrieval-augmented generation, long spans of the output are copied from the input,
+and draft by matching the recent context against the prompt.
+\citet{he2023rest} generalise this to a datastore built from a corpus, retrieving
+continuations by suffix match and assembling the retrieved candidates into a tree.
+\citet{hu2024sam} use a suffix automaton for the same purpose with better
+asymptotics, and \citet{luo2024turning} recycle the target's own discarded candidate
+tokens from previous steps as a free source of drafts. Prompt Lookup Decoding, widely
+deployed though circulated mainly as an implementation, does the simplest version:
+$n$-gram match against the prompt, no datastore.
+
+Here $\cost \approx 0$, so \cref{obs:ceiling} does not bind at all and the speedup is
+governed entirely by $\acc$. That makes performance extraordinarily workload-dependent:
+excellent on code completion, editing, and RAG, where the output genuinely echoes the
+input, and near-useless on open-ended generation where it does not. The honest summary
+is that these methods are free to try and should be the first thing attempted on any
+copy-heavy workload, but they are not a general solution.
+
+\subsection{Multi-token prediction as a pretraining objective}
+\label{sec:draft-mtp}
+
+The approaches above bolt a drafter onto a model trained to predict one token at a
+time. A more radical option is to train the model to predict several from the start.
+\citet{stern2018blockwise} did this in 2018 --- before the term ``speculative
+decoding'' existed --- adding output heads for offsets $1 \ldots k$ and verifying
+their joint proposal in one pass. The idea returned at scale with
+\citet{gloeckle2024better}, who show that multi-token prediction is not merely a
+speed trick: training on it improves the model's own quality on generative
+benchmarks, apparently by forcing longer-horizon credit assignment. The technique is
+now in production frontier models --- \citet{deepseekai2024deepseek} ship an MTP
+module used directly for speculation at serving time.
+
+This is the most structurally interesting branch of the taxonomy, because it collapses
+the drafter/target distinction entirely. There is no alignment problem to solve, since
+the drafting distribution \emph{is} the model's. The cost is that it must be decided at
+pretraining time, which puts it out of reach of anyone not training a model from
+scratch --- and makes it, for most practitioners, an argument for choosing a base model
+rather than a technique they can apply.
+
+\subsection{Cascades}
+\label{sec:draft-cascade}
+
+If a small model can draft for a large one, a smaller one can draft for the small one.
+\citet{spector2023accelerating} restructure the draft as a two-level tree with its own
+speculative sub-step, and \citet{chen2023cascade} generalise this to cascades that
+also handle the observation that the drafter's own autoregressive generation is the
+remaining serial bottleneck. Gains are real but incremental, and each level adds
+scheduling complexity and another set of hyperparameters to tune --- which is
+plausibly why this branch has stayed small (\cref{fig:category-share}).
+
+\takeaway{The axis has moved steadily from ``find a smaller model'' toward ``make
+drafting nearly free.'' Independent drafters trade $\cost$ against $\acc$ and are
+capped by \cref{obs:ceiling}; heads, self-drafting, and retrieval instead attack
+$\cost$ directly, which is the only route to large speedups. Retrieval is free but
+workload-dependent; heads are the current default but need per-model training; MTP
+dissolves the problem but only for those who control pretraining.}

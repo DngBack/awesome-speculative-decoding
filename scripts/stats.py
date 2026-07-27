@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Bibliometrics over data/papers.yaml -> figures + numbers for the survey.
+
+Emits:
+  paper/figures/papers_per_year.pdf     growth of the field
+  paper/figures/category_share.pdf      taxonomy branch sizes
+  paper/figures/category_by_year.pdf    how attention shifted between branches
+  data/stats.json                       every number the .tex files quote
+
+Keeping the quoted numbers in a generated JSON file means the prose and the
+corpus can never silently drift apart.
+
+Usage:  python scripts/stats.py
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import yaml  # noqa: E402
+
+from common import DATA, PAPER  # noqa: E402
+
+FIG = PAPER / "figures"
+
+BRANCH = {  # category id -> top-level branch, mirrors notes/taxonomy.md
+    **{c: "Drafting" for c in
+       ["draft-independent", "draft-self", "draft-heads", "draft-retrieval",
+        "draft-mtp", "draft-cascade"]},
+    **{c: "Verification" for c in
+       ["verify-lossless", "verify-tree", "verify-relaxed", "verify-multidraft"]},
+    **{c: "Training" for c in ["train-distill", "train-online", "train-arch"]},
+    **{c: "Systems" for c in
+       ["sys-batching", "sys-distributed", "sys-memory", "sys-edge", "sys-impl"]},
+    **{c: "Applications" for c in
+       ["app-longcontext", "app-multimodal", "app-reasoning", "app-agents",
+        "app-rag", "app-diffusion", "app-moe", "app-domain"]},
+    **{c: "Theory & Eval" for c in
+       ["theory-analysis", "theory-optimal", "eval-benchmark", "survey"]},
+}
+
+BRANCH_ORDER = ["Drafting", "Verification", "Training", "Systems",
+                "Applications", "Theory & Eval"]
+
+# Colour-blind-safe qualitative palette (Okabe-Ito), consistent across all figures.
+PALETTE = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00"]
+
+plt.rcParams.update({
+    "font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
+    "figure.dpi": 150, "savefig.bbox": "tight", "axes.grid": True,
+    "grid.alpha": 0.25, "grid.linewidth": 0.6, "axes.axisbelow": True,
+})
+
+
+def load() -> list[dict]:
+    with (DATA / "papers.yaml").open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or []
+
+
+def fig_per_year(papers: list[dict]) -> dict:
+    years = Counter(p["year"] for p in papers if p.get("year"))
+    xs = sorted(years)
+    fig, ax = plt.subplots(figsize=(4.6, 2.5))
+    ax.bar(xs, [years[y] for y in xs], color=PALETTE[0], width=0.68)
+    for x in xs:
+        ax.text(x, years[x], str(years[x]), ha="center", va="bottom", fontsize=7.5)
+    ax.set_xlabel("Year of first public appearance")
+    ax.set_ylabel("Papers")
+    ax.set_xticks(xs)
+    ax.margins(y=0.16)
+    fig.savefig(FIG / "papers_per_year.pdf")
+    plt.close(fig)
+    return {str(y): years[y] for y in xs}
+
+
+def fig_category_share(papers: list[dict]) -> dict:
+    counts = Counter(BRANCH.get(p.get("primary")) for p in papers if p.get("primary"))
+    counts.pop(None, None)
+    labels = [b for b in BRANCH_ORDER if counts.get(b)]
+    vals = [counts[b] for b in labels]
+    fig, ax = plt.subplots(figsize=(4.6, 2.5))
+    ax.barh(labels[::-1], vals[::-1], color=PALETTE[: len(labels)][::-1])
+    for i, v in enumerate(vals[::-1]):
+        ax.text(v, i, f" {v}", va="center", fontsize=7.5)
+    ax.set_xlabel("Papers (primary category)")
+    ax.margins(x=0.12)
+    ax.grid(axis="y", visible=False)
+    fig.savefig(FIG / "category_share.pdf")
+    plt.close(fig)
+    return dict(counts)
+
+
+def fig_category_by_year(papers: list[dict]) -> dict:
+    grid: dict[str, Counter] = defaultdict(Counter)
+    for p in papers:
+        b = BRANCH.get(p.get("primary"))
+        if b and p.get("year"):
+            grid[b][p["year"]] += 1
+    years = sorted({y for c in grid.values() for y in c})
+    fig, ax = plt.subplots(figsize=(4.6, 2.6))
+    bottom = [0] * len(years)
+    for i, b in enumerate([b for b in BRANCH_ORDER if b in grid]):
+        vals = [grid[b].get(y, 0) for y in years]
+        ax.bar(years, vals, bottom=bottom, label=b, color=PALETTE[i % len(PALETTE)],
+               width=0.68)
+        bottom = [a + v for a, v in zip(bottom, vals)]
+    ax.set_xlabel("Year")
+    ax.set_ylabel("Papers")
+    ax.set_xticks(years)
+    ax.legend(fontsize=6.5, frameon=False, ncols=2, loc="upper left")
+    ax.margins(y=0.24)
+    fig.savefig(FIG / "category_by_year.pdf")
+    plt.close(fig)
+    return {b: dict(c) for b, c in grid.items()}
+
+
+def write_tex_macros(stats: dict) -> None:
+    """Emit \\newcommand definitions so the prose quotes the corpus, not memory.
+
+    Every count the survey states in text comes from here, which makes it
+    impossible for the narrative and data/papers.yaml to drift apart.
+    """
+    per_branch = stats["per_branch"]
+    total_branch = sum(per_branch.values()) or 1
+    lines = [
+        "% GENERATED by scripts/stats.py -- do not edit.",
+        "% Numbers quoted in the prose are defined here so they cannot drift",
+        "% away from data/papers.yaml.",
+        "",
+        f"\\newcommand{{\\NPapers}}{{{stats['n_papers']}}}",
+        f"\\newcommand{{\\NCurated}}{{{stats['n_curated']}}}",
+        f"\\newcommand{{\\NLandmark}}{{{stats['n_landmark']}}}",
+        f"\\newcommand{{\\NArxiv}}{{{stats['n_with_arxiv']}}}",
+        f"\\newcommand{{\\YearMin}}{{{stats['year_min']}}}",
+        f"\\newcommand{{\\YearMax}}{{{stats['year_max']}}}",
+    ]
+    slug = {"Drafting": "Draft", "Verification": "Verify", "Training": "Train",
+            "Systems": "Sys", "Applications": "App", "Theory & Eval": "Theory"}
+    for branch, short in slug.items():
+        n = per_branch.get(branch, 0)
+        lines.append(f"\\newcommand{{\\N{short}}}{{{n}}}")
+        lines.append(f"\\newcommand{{\\Pct{short}}}{{{round(100 * n / total_branch)}}}")
+    for cat, n in stats["per_category"].items():
+        name = "".join(w.capitalize() for w in cat.replace("-", " ").split())
+        lines.append(f"\\newcommand{{\\N{name}}}{{{n}}}")
+    per_year = stats["per_year"]
+    if per_year:
+        peak = max(per_year, key=lambda y: per_year[y])
+        lines.append(f"\\newcommand{{\\PeakYear}}{{{peak}}}")
+        lines.append(f"\\newcommand{{\\PeakYearN}}{{{per_year[peak]}}}")
+    # Snapshot date is taken from the corpus itself (latest publication date seen)
+    # rather than from the wall clock, so a rebuild on a different day does not
+    # silently change what the paper claims about its own coverage.
+    if stats.get("snapshot"):
+        lines.append(f"\\newcommand{{\\Snapshot}}{{{stats['snapshot']}}}")
+        lines.append(f"\\newcommand{{\\SnapshotMonths}}{{{stats['snapshot_months']}}}")
+    (PAPER / "generated_stats.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("macros -> paper/generated_stats.tex")
+
+
+def main() -> None:
+    FIG.mkdir(parents=True, exist_ok=True)
+    papers = load()
+
+    # Latest publication date present in the corpus == the effective cut-off.
+    dates = sorted(d for d in (p.get("date") for p in papers) if d)
+    snapshot = dates[-1] if dates else None
+
+    stats = {
+        "snapshot": snapshot,
+        "snapshot_months": int(snapshot[5:7]) if snapshot else None,
+        "n_papers": len(papers),
+        "n_curated": sum(1 for p in papers if p.get("curated")),
+        "n_landmark": sum(1 for p in papers if p.get("landmark")),
+        "n_with_arxiv": sum(1 for p in papers if p.get("arxiv")),
+        "year_min": min((p["year"] for p in papers if p.get("year")), default=None),
+        "year_max": max((p["year"] for p in papers if p.get("year")), default=None),
+        "per_year": fig_per_year(papers),
+        "per_branch": fig_category_share(papers),
+        "per_branch_year": fig_category_by_year(papers),
+        "per_category": dict(Counter(p["primary"] for p in papers if p.get("primary"))),
+        "flags": dict(Counter(f for p in papers for f in (p.get("flags") or []))),
+        "top_cited": [
+            {"title": p["title"], "year": p.get("year"), "citations": p.get("citations")}
+            for p in sorted(papers, key=lambda p: -(p.get("citations") or 0))[:25]
+        ],
+    }
+    (DATA / "stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    write_tex_macros(stats)
+
+    print(f"papers={stats['n_papers']}  curated={stats['n_curated']}  "
+          f"span={stats['year_min']}-{stats['year_max']}")
+    print("branches:", {k: v for k, v in sorted(stats["per_branch"].items(),
+                                                key=lambda kv: -kv[1])})
+    print("figures -> paper/figures/*.pdf ; numbers -> data/stats.json")
+
+
+if __name__ == "__main__":
+    main()

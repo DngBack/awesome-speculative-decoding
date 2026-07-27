@@ -1,0 +1,9 @@
+- title: Blockwise Parallel Decoding for Deep Autoregressive Models
+  primary: draft-mtp
+- title: 'EAGLE-3: Scaling up Inference Acceleration of Large Language Models via
+    Training-Time Test'
+  primary: draft-heads
+- title: 'Inference with Reference: Lossless Acceleration of Large Language Models'
+  primary: draft-retrieval
+- title: Optimizing Speculative Decoding for Serving Large Language Models Using Goodput
+  primary: sys-batching

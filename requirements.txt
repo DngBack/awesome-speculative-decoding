@@ -1,0 +1,4 @@
+# The pipeline deliberately depends on almost nothing: harvesting uses only the
+# standard library (urllib, json, xml.etree) so it runs anywhere without a venv.
+PyYAML>=6.0
+matplotlib>=3.7   # figures only; not needed for harvest/classify/readme

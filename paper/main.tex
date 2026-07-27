@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\input{generated_stats}   % corpus counts, written by scripts/stats.py
+
+\title{\bfseries Draft, Verify, Accept:\\[2pt]
+       A Survey of Speculative Decoding for Large Language Models}
+
+\author{%
+  Duong Xuan Bach\\
+  \small\texttt{bachduong7103@gmail.com}
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autoregressive decoding is the dominant cost of serving large language models, and
+it is slow for a structural reason rather than an algorithmic one: emitting a single
+token requires streaming the entire parameter set through the memory hierarchy, so
+the arithmetic units of a modern accelerator idle at a small fraction of peak.
+\emph{Speculative decoding} converts this waste into speed. A cheap \emph{drafter}
+proposes several continuation tokens, the expensive target model \emph{verifies}
+them all in one parallel forward pass, and an \emph{acceptance} rule commits the
+longest prefix consistent with the target --- under the modified rejection-sampling
+rule, provably without altering the output distribution at all.
+
+Since the founding papers of 2022--2023 the area has expanded from a single trick
+into a research programme spanning drafter design, tree-structured verification,
+drafter training, serving systems, and a growing body of theory. This survey
+organises that literature. We contribute (i) a unified formal framework that
+expresses every method as a choice of proposal, candidate structure, and acceptance
+rule, together with a speedup model that makes otherwise incomparable papers
+comparable; (ii) a six-axis taxonomy and a classification of a corpus assembled by a
+reproducible, programmatic search rather than by ad-hoc reading; (iii) a
+bibliometric analysis of how attention has shifted between axes over time; and
+(iv) a critical discussion of the field's recurring failure modes --- above all the
+gap between single-sequence speedups and behaviour under production batching, where
+reported gains routinely fail to survive. The corpus, the harvesting and
+classification pipeline, and the source of this survey are released as a companion
+repository.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_framework}
+\input{sections/04_taxonomy}
+\input{sections/05_drafting}
+\input{sections/06_verification}
+\input{sections/07_training}
+\input{sections/08_systems}
+\input{sections/09_applications}
+\input{sections/10_theory_eval}
+\input{sections/11_bibliometrics}
+\input{sections/12_challenges}
+\input{sections/13_conclusion}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,71 @@
+name: build
+
+# Rebuilds the derived artifacts from the committed corpus and fails if they
+# drift. Deliberately does NOT hit the network: OpenAlex enforces a daily
+# request budget, so harvesting is a manual step (`make harvest`), and CI only
+# checks that data/papers.yaml -> README.md / refs.bib / figures / PDF is
+# reproducible from what is in the repository.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Regenerate README, bib and figures
+        run: make readme bib stats
+
+      - name: Fail if generated files drift from the corpus
+        run: |
+          if ! git diff --quiet -- README.md paper/refs.bib paper/generated_stats.tex; then
+            echo "::error::Generated files are stale. Run 'make all' and commit the result."
+            git --no-pager diff --stat -- README.md paper/refs.bib paper/generated_stats.tex
+            exit 1
+          fi
+
+      - name: Verify every \cite key resolves
+        run: make check
+
+      - name: Install TeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-science texlive-pictures
+
+      - name: Build the survey PDF
+        run: make paper
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: survey-pdf
+          path: paper/main.pdf
+
+  seed-debt:
+    # Non-blocking visibility: surfaces curated seeds that still lack a
+    # catalogue identifier so the debt in data/seed_pending.yaml stays noticed.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report unresolved seeds
+        run: |
+          if [ -s data/seed_unresolved.yaml ]; then
+            echo "::warning::Curated seeds without a catalogue identifier:"
+            cat data/seed_unresolved.yaml
+          else
+            echo "All curated seeds resolved."
+          fi

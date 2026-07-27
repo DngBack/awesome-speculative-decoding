@@ -1,0 +1,115 @@
+\section{Verification: What Gets Committed}
+\label{sec:verification}
+
+Given a proposal, the verifier decides how much of it to keep. Three questions
+organise the work: whether to preserve the target distribution exactly, what shape
+the candidate set should take, and how to choose among several competing proposals.
+
+\subsection{Exact acceptance and what it costs}
+\label{sec:verify-lossless}
+
+The rule of \cref{thm:lossless} is cheap --- one uniform draw and a ratio test per
+position --- and it is the reason the field exists in its current form. Its practical
+significance is organisational as much as technical: because output quality cannot
+degrade, a serving team can enable speculation without re-running an evaluation
+suite, and a drafter can be swapped without a quality review. No other inference
+optimisation offers that.
+
+Two properties are worth restating because implementations get them wrong. The
+guarantee is over the \emph{distribution}, not over any realised sample, so
+verifying an implementation by diffing its output against a greedy baseline is
+invalid under sampling; the correct test compares empirical distributions over many
+runs. And the guarantee holds exactly only if drafter and target share a tokenizer
+and the same sampling transformations (temperature, top-$p$, repetition penalty) are
+applied consistently on both sides --- a condition quietly violated whenever a
+system applies top-$p$ to the target but not the drafter, which silently converts a
+lossless method into a lossy one.
+
+\subsection{Token trees}
+\label{sec:verify-tree}
+
+A chain draft is fragile: one rejection at position $i$ discards every later
+position, however good. Since the verify pass has spare capacity below the ridge
+point (\cref{sec:background}), it is better to spend that capacity hedging.
+
+\citet{miao2023specinfer} introduced the mechanism that makes this practical. A
+candidate \emph{tree} is verified in one pass under a block-causal attention mask in
+which each node attends only to its ancestors, so mutually exclusive branches
+coexist in a single sequence without contaminating each other. The committed output
+is the longest root-to-node path that survives acceptance. Medusa's independent heads
+produce such a tree naturally, as the Cartesian product of each head's top-$k$
+candidates \citep{cai2024medusa}.
+
+The design question then becomes tree \emph{shape}, formalised in
+\cref{eq:tree-opt}: which $N$ nodes maximise expected accepted depth? Fixed
+Cartesian-product trees answer it badly, spending nodes on deep branches whose
+prefixes are unlikely. \citet{li2024eagle} shape the tree dynamically using the
+drafter's own confidence, expanding only branches whose prefix probability justifies
+it. \citet{chen2024sequoia} treat it as an explicit optimisation problem: they
+construct trees that are provably optimal under a tractable acceptance model and
+select the node budget by evaluating a hardware cost model, which matters because the
+optimal $N$ depends on whether the verify pass is still memory-bound --- the same
+consideration as \cref{eq:speedup-batched}.
+
+Trees are strictly more expressive than chains at equal node count, and the exactness
+guarantee survives (\cref{sec:tree-formal}). Their cost is a more complex attention
+mask, irregular memory access, and a KV cache that must be able to discard rejected
+branches --- which is why tree support lagged in production servers well after it was
+standard in research code.
+
+\subsection{Relaxed acceptance}
+\label{sec:verify-relaxed}
+
+Exactness is not always what a deployment wants. The rejection rule discards a token
+whenever the target assigns it lower probability than the drafter did, even when the
+token is perfectly reasonable --- and in high-entropy contexts, where many
+continuations are equally good, this rejects prolifically for no quality benefit.
+
+\citet{cai2024medusa} propose \emph{typical acceptance}: accept any draft token whose
+target probability exceeds an entropy-dependent threshold, rather than sampling a
+ratio test. This accepts far more tokens in flat distributions --- exactly where the
+exact rule is most wasteful --- at the cost of an output distribution that is no
+longer the target's. \citet{kim2023speculative} take a coarser approach with a
+fallback/rollback policy between a small and a large model, switching to the large
+model only when the small one is uncertain. More recent work replaces the fixed
+threshold with a learned judge that decides whether a drafted continuation is
+acceptable on its own terms rather than by likelihood ratio, arguing that likelihood
+agreement is a poor proxy for whether a human would notice the difference.
+
+We think the field has not resolved the resulting question, and it is worth stating
+the disagreement plainly. The lossless guarantee is speculative decoding's principal
+institutional advantage: it is what lets it be deployed without a quality review. A
+relaxed method has no such property and must be evaluated like any other lossy
+optimisation --- against which its competition is not exact speculation but
+quantization, which typically buys more. Relaxed acceptance is best understood not as
+a better acceptance rule but as a different product, and papers that report its
+speedups alongside lossless ones without this distinction invite a comparison that
+does not hold.
+
+\subsection{Multiple drafts and the optimal rule}
+\label{sec:verify-multidraft}
+
+If one proposal per position is good, several may be better. Sampling $k$ independent
+drafts and accepting if \emph{any} is ratified raises acceptance, but the naive
+extension of \cref{thm:lossless} to this setting is not optimal --- and constructing
+the rule that is turns out to be a known problem in disguise.
+\citet{sun2023spectr} show that the optimal acceptance rule for $k$ drafts is the
+solution to an optimal transport problem with a membership cost, and give a
+tractable approximation with provable guarantees. \citet{yang2024multi}
+develop the multi-candidate machinery in the tree setting, and
+\citet{khisti2024multi} characterise the canonical decomposition of the optimal
+rule and the theoretical ceiling on what any multi-draft scheme can achieve.
+
+This is the most mathematically satisfying corner of the field and the least
+deployed: the transport problem must be solved per token, and the acceptance gain
+rarely justifies the overhead against simply spending the same node budget on a
+better-shaped tree. Its value so far has been diagnostic --- it tells us how much
+headroom the deployed heuristics leave on the table, which turns out to be less than
+one might expect.
+
+\takeaway{Exact acceptance is cheap and is the field's main institutional asset;
+relaxed variants trade it for tokens and should be benchmarked against quantization,
+not against exact speculation. Trees dominate chains at equal cost, and the live
+design question is tree shape under a node budget set by the hardware
+(\cref{eq:tree-opt}). Multi-draft theory bounds what is achievable but has not paid
+off in practice.}

@@ -1,0 +1,98 @@
+\section{Introduction}
+\label{sec:intro}
+
+The cost of a large language model is paid twice: once at training time, and then
+again on every token it ever generates. The second bill is the larger one for any
+deployed system, and it is dominated by a structural inefficiency. Autoregressive
+decoding emits one token per forward pass, and a forward pass at batch size one
+requires streaming every parameter of the model from high-bandwidth memory to
+compute what amounts to a matrix--vector product. The arithmetic units of the
+accelerator sit idle for most of that time. Decoding is not slow because the
+computation is hard; it is slow because the computation is starved.
+
+\emph{Speculative decoding} turns this starvation into an opportunity. If a forward
+pass over one token and a forward pass over ten tokens cost nearly the same
+wall-clock time --- and in the memory-bound regime they do --- then it is worth
+\emph{guessing} what the next several tokens will be and checking all the guesses at
+once. A cheap \textbf{drafter} proposes a continuation, the expensive target model
+\textbf{verifies} the whole proposal in a single pass, and an \textbf{acceptance}
+rule commits the longest prefix the target agrees with, discarding the rest. When
+the guesses are good, several tokens are produced for the price of one; when they
+are bad, one token is produced for slightly more than the price of one.
+
+What made the idea take hold was not the speedup but a guarantee. \citet{leviathan2022fast}
+and \citet{chen2023accelerating} showed independently that a modified rejection-sampling
+acceptance rule makes the committed text distributed \emph{exactly} as if it had been
+sampled from the target model directly --- for \emph{any} drafter, however poor. A
+weak drafter costs speed, never quality. Speculative decoding is therefore not a
+quality/latency trade-off in the way that quantization, pruning, and distillation
+are; it is a strictly-dominating change to how the same distribution is sampled, and
+it composes with all of those other techniques rather than competing with them.
+
+\subsection{Why another survey}
+
+The field has grown quickly and unevenly. Drafting alone now spans separate small
+models, auxiliary prediction heads, early-exit paths through the target itself,
+retrieval from a datastore, and pretraining objectives that make a model its own
+drafter. Verification has moved from linear chains to optimised token trees.
+Around these sit a training literature, a serving-systems literature, and a growing
+body of theory. Existing overviews --- notably \citet{xia2024unlocking} and
+\citet{zhang2024beyond} --- gave the area its first maps, but both predate the
+consolidation of tree verification, the EAGLE line of work, multi-token-prediction
+pretraining in frontier models, and the serving-systems results that have since
+complicated the field's headline claims.
+
+This survey differs in three ways.
+
+\paragraph{A framework that makes methods comparable.} Papers here are written in
+mutually unintelligible vocabularies --- ``decoding heads,'' ``early exit,''
+``retrieval from a datastore'' --- that obscure how similar the underlying moves
+are. We give a single formalism (\cref{sec:framework}) in which every method is a
+choice of proposal mechanism, candidate structure, and acceptance rule, together with
+a speedup model that identifies which term of the objective each paper actually
+attacks. The framework yields two facts that individual papers rarely state: the
+achievable speedup is hard-capped by the inverse relative cost of the drafter
+(\cref{obs:ceiling}), and it degrades toward a net loss as serving batch size grows
+(\cref{sec:batching-correction}).
+
+\paragraph{A corpus you can audit.} Surveys are normally assembled by reading, which
+makes their coverage a function of the authors' habits and impossible for a reader to
+check. We instead built the corpus programmatically --- a phrase sweep over a
+bibliographic catalogue, a relevance gate, keyword classification against the
+taxonomy, and a hand-curated overlay for the landmark papers --- and release the
+pipeline. The result is \NPapers{} papers spanning \YearMin--\YearMax, of which
+\NCurated{} are hand-annotated. Where the automation is weak, we say so
+(\cref{sec:corpus}) rather than presenting the boundary as tidier than it is.
+
+\paragraph{Attention to what does not reproduce.} A substantial fraction of reported
+speedups are measured at batch size one, on a single GPU, on prompts favourable to
+the drafter. The serving literature shows these figures shrinking sharply --- and
+sometimes inverting --- under continuous batching, because speculation and batching
+are competing claims on the same finite pool of spare arithmetic. We treat this as a
+first-class organising concern (\cref{sec:systems}) and, in \cref{sec:challenges},
+argue that the field's evaluation conventions are the main obstacle to its own
+progress.
+
+\subsection{Contributions and roadmap}
+
+\begin{itemize}
+  \item A unified formalism for speculative decoding, a proof of its exactness, and
+        a speedup model with an explicit batching correction (\cref{sec:framework}).
+  \item A six-axis taxonomy, and a reproducible pipeline that harvests, filters, and
+        classifies the literature against it (\cref{sec:taxonomy}).
+  \item A structured review of drafting (\cref{sec:drafting}), verification
+        (\cref{sec:verification}), drafter training (\cref{sec:training}), serving
+        systems (\cref{sec:systems}), applications (\cref{sec:applications}), and
+        theory and evaluation (\cref{sec:theory}).
+  \item A bibliometric analysis of how effort has redistributed across those axes
+        over time (\cref{sec:bibliometrics}).
+  \item A critical account of open problems, and of the measurement practices that
+        currently make the literature hard to trust (\cref{sec:challenges}).
+\end{itemize}
+
+\Cref{sec:background} sets out the hardware argument that the rest of the survey
+depends on. Readers already fluent in roofline analysis of transformer inference can
+begin at \cref{sec:framework}.
+
+All code, the harvested corpus, and the source of this document are available at
+\url{https://github.com/bachdx2/awesome-speculative-decoding}.

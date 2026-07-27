@@ -1,0 +1,99 @@
+% ---------------------------------------------------------------------------
+% Preamble. Deliberately dependency-light: every package used here ships with a
+% baseline TeX Live, so the PDF builds identically on arXiv and on a bare CI box.
+% Notably we do NOT depend on algorithm2e / algorithmicx -- the pseudocode float
+% below is self-contained.
+% ---------------------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.88]{helvet}
+\usepackage{courier}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,multirow,longtable}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=5pt]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\usepackage[round,authoryear]{natbib}
+
+% --- colours (Okabe-Ito; matches scripts/stats.py so figures and boxes agree) --
+\definecolor{cDraft}{HTML}{0072B2}
+\definecolor{cVerify}{HTML}{E69F00}
+\definecolor{cAccept}{HTML}{009E73}
+\definecolor{cRule}{HTML}{CC79A7}
+\definecolor{cGrey}{HTML}{4D4D4D}
+\definecolor{cLight}{HTML}{EFEFEF}
+
+% --- theorem environments ---------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{observation}[theorem]{Observation}
+
+% --- a minimal, self-contained pseudocode float -----------------------------
+\floatstyle{ruled}          % caption on top, hairlines above/below -- the usual look
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\floatstyle{plain}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\newenvironment{pseudo}
+  {\begingroup\small\setlength{\parindent}{0pt}%
+   \begin{list}{\arabic{pseudoline}:}%
+     {\usecounter{pseudoline}%
+      \setlength{\leftmargin}{2.1em}\setlength{\labelwidth}{1.6em}%
+      \setlength{\labelsep}{0.5em}\setlength{\itemsep}{1pt}%
+      \setlength{\topsep}{3pt}\setlength{\parsep}{0pt}}}
+  {\end{list}\endgroup}
+\newcounter{pseudoline}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\cmt}[1]{\textcolor{cGrey}{\textit{// #1}}}
+\newcommand{\ind}{\hspace*{1.2em}}
+\newcommand{\indd}{\hspace*{2.4em}}
+
+% --- takeaway box (used once per major section) ------------------------------
+\newcommand{\takeaway}[1]{%
+  \par\vspace{4pt}\noindent
+  \begingroup
+  \setlength{\fboxsep}{7pt}%
+  \colorbox{cLight}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+    \small\textbf{Takeaway.}\ #1
+    \end{minipage}}%
+  \endgroup\par\vspace{5pt}}
+
+% --- notation shorthands ----------------------------------------------------
+\newcommand{\Mp}{\ensuremath{\mathcal{M}_p}}   % target model
+\newcommand{\Mq}{\ensuremath{\mathcal{M}_q}}   % draft model
+\newcommand{\xx}{\ensuremath{\bm{x}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\Prob}{\ensuremath{\mathbb{P}}}
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\V}{\ensuremath{\mathcal{V}}}      % vocabulary
+\newcommand{\acc}{\ensuremath{\alpha}}         % per-token acceptance rate
+\newcommand{\gam}{\ensuremath{\gamma}}         % speculation length
+\newcommand{\tok}{\ensuremath{\tau}}           % accepted length per step
+\newcommand{\cost}{\ensuremath{c}}             % relative draft cost
+
+% --- misc -------------------------------------------------------------------
+\newcommand{\cat}[1]{\textsf{\small #1}}
+\setlist[itemize]{itemsep=1.5pt,topsep=3pt,leftmargin=1.3em}
+\setlist[enumerate]{itemsep=1.5pt,topsep=3pt,leftmargin=1.6em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\hyphenation{spec-u-la-tive de-cod-ing auto-regres-sive}

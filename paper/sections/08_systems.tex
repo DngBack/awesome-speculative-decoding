@@ -1,0 +1,105 @@
+\section{Systems, Serving, and Hardware}
+\label{sec:systems}
+
+This is the axis where speculative decoding meets its hardest constraint, and where
+the gap between the literature's reported numbers and deployed reality is widest. It
+is also, at \NSys{} papers (\PctSys\% of the corpus), very nearly the largest branch
+of our corpus despite having started from nothing in 2022
+(\cref{fig:category-share}) --- the field has noticed.
+
+\subsection{The batching problem}
+\label{sec:sys-batching}
+
+\Cref{eq:speedup-batched} states the tension formally; it is worth stating it again
+operationally. Speculation is a bet that spare arithmetic capacity exists. Batching
+is the standard way of consuming exactly that capacity. A server running at batch 64
+has already converted its memory-bound decode into a compute-bound one, and there is
+no free capacity left for speculation to spend. Worse, rejected draft tokens are
+wasted FLOPs that now cost real time, so aggressive speculation at high load
+\emph{reduces} throughput.
+
+\citet{su2023synergy} document this directly: the optimal speculation length falls
+monotonically as batch size grows, reaching zero --- speculation off --- at loads
+that ordinary production systems reach routinely. \citet{yan2024decoding} reach
+compatible conclusions from the drafter-selection angle. The implication is
+uncomfortable for the literature's headline figures: a $3\times$ speedup measured at
+batch 1 does not predict, and frequently does not survive, deployment at batch 32.
+
+The constructive response is to make speculation load-aware.
+\citet{liu2024optimizing} formulate this as maximising \emph{goodput} rather than
+latency: their scheduler estimates the acceptance rate online, models the cost of the
+verify pass at the current batch size, and chooses the speculation length --- possibly
+zero --- that maximises useful tokens per unit time. This is the right formulation,
+and we regard adaptive $\gam$ under a load-aware objective as settled: fixed
+speculation length should be considered a research simplification rather than a
+deployable configuration.
+
+\subsection{Distributed and pipelined execution}
+\label{sec:sys-distributed}
+
+Drafting and verification are sequential within a step but need not occupy the same
+device. \citet{liu2024pearl} overlap them: the drafter continues producing candidates
+while the target verifies the previous batch, hiding drafting latency behind
+verification and adapting draft length to keep both busy. Asynchronous pipelined
+variants extend this across multiple devices, treating draft and verify as stages of
+a pipeline whose depth is a tuning parameter.
+
+These designs matter more than they first appear, because they change the accounting
+in \cref{eq:speedup}. If drafting is fully hidden behind verification, $\cost$ leaves
+the critical path entirely and \cref{obs:ceiling} no longer binds --- at the price of
+dedicating hardware to the drafter and accepting the utilisation loss when the
+pipeline stalls on a rejection. Whether that trade is worthwhile is a function of
+cluster economics rather than of the algorithm, which is why the literature reports
+such divergent conclusions.
+
+\subsection{Memory, KV cache, and offloading}
+\label{sec:sys-memory}
+
+Speculation composes with the rest of the memory hierarchy in ways that are sometimes
+multiplicative and sometimes destructive. A drafter's weights compete with the KV
+cache for HBM, so on a memory-constrained server, enabling speculation reduces the
+maximum batch size --- which, by \cref{sec:sys-batching}, is precisely the variable
+that determines whether speculation helps. Tree verification compounds this: rejected
+branches occupy cache entries that must be allocated before it is known whether they
+will be kept.
+
+The most striking result on this axis is the offloading case.
+\citet{svirschevski2024specexec} target consumer hardware where the model does not
+fit in GPU memory and weights stream from CPU RAM per step. There $\cost$ is
+effectively zero --- the drafter fits in GPU memory while the target does not --- and
+the target's per-step cost is enormous and nearly independent of how many tokens it
+verifies. This is the regime where speculation is most valuable, and they exploit it
+with very large speculative trees, reporting order-of-magnitude gains that are simply
+unavailable in the datacentre setting. It is a useful reminder that ``how much does
+speculative decoding help'' has no answer independent of the memory regime.
+
+\subsection{On-device and edge}
+\label{sec:sys-edge}
+
+Edge deployment has the same structure as the offloading case and for the same
+reason: severe memory limits, batch size pinned at one, and a latency target set by
+human interaction. \citet{xu2023llmcad} and the \textsc{EdgeLLM} line of work build
+on-device systems around a small always-resident drafter and a larger target that is
+paged or invoked less often. Because batch size is one by construction, none of
+\cref{sec:sys-batching}'s pessimism applies, and edge is arguably where speculative
+decoding delivers most reliably relative to its promise.
+
+\subsection{Production implementations}
+\label{sec:sys-impl}
+
+Speculative decoding is now standard in the major serving stacks --- vLLM,
+TensorRT-LLM, SGLang, llama.cpp, and Hugging Face's assisted generation --- and their
+implementation choices constitute an unwritten part of the literature. Several
+recurring lessons deserve recording: tree attention arrived considerably later than
+chain speculation because of its interaction with paged KV caches; systems that
+default speculation \emph{off} above a load threshold reflect
+\cref{sec:sys-batching} directly; and the tokenizer- and sampling-consistency
+requirements of \cref{sec:verify-lossless} are a common source of silent
+lossiness in configurations that believe themselves exact.
+
+\takeaway{Speculation and batching compete for one resource, and at production load
+the competition is often won by batching --- so speculation length must be chosen
+adaptively against a goodput objective, not fixed. The regimes where speculation
+reliably delivers are those where batching cannot help anyway: offloaded inference,
+edge devices, and long contexts (\cref{sec:applications}). Reported single-stream
+speedups should be read as upper bounds.}

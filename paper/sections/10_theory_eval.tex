@@ -1,0 +1,77 @@
+\section{Theory and Evaluation}
+\label{sec:theory}
+
+\subsection{What the theory establishes}
+\label{sec:theory-analysis}
+
+The theoretical core is small and largely settled. \Cref{thm:lossless} gives
+exactness. \Cref{eq:speedup} gives the speedup under an i.i.d.\ acceptance model,
+and with it the optimal speculation length $\gam^\star$ as a function of $\acc$ and
+$\cost$ \citep{leviathan2022fast}. \Cref{obs:ceiling} bounds the achievable gain by
+$1/\cost$. On the multi-draft side, \citet{sun2023spectr} identify the optimal
+acceptance rule as an optimal transport problem and \citet{khisti2024multi} give its
+canonical decomposition and limits.
+
+What the theory does not do is predict deployed performance, and the reasons are
+instructive. The i.i.d.\ assumption behind \cref{eq:accepted} is badly violated:
+acceptance is strongly autocorrelated, because the same properties that make one
+token predictable --- boilerplate, code structure, a quoted span --- make its
+neighbours predictable too. Real accepted-length distributions are therefore
+heavier-tailed than geometric, which means measured $\E[\tok]$ exceeds the value
+implied by a measured average $\acc$. The gap is systematic rather than noise, and
+a model of $\acc$ as a context-dependent process rather than a constant is, in our
+view, the most valuable open theoretical problem here --- it would turn adaptive
+$\gam$ from a heuristic into a decision rule.
+
+Second, \cref{eq:speedup} counts target forward passes, not time. The batching
+correction of \cref{eq:speedup-batched} is our attempt to restore the missing
+hardware term, but it is a simplification too: it models the ridge point as a single
+scalar when in practice the transition is smooth, kernel-dependent, and different for
+attention than for the feed-forward blocks. A genuinely predictive cost model of
+speculative decoding under batching does not yet exist, which is why the field
+relies on measurement.
+
+\subsection{Measurement is the weak point}
+\label{sec:eval-benchmark}
+
+Which makes it unfortunate that measurement in this literature is unreliable. The
+recurring problems are these.
+
+\paragraph{Block efficiency is not speedup.} Many papers report mean accepted tokens
+per step ($\E[\tok+1]$), which is hardware-independent and therefore reproducible, but
+which ignores $\cost$ entirely. A method that accepts $4.2$ tokens per step with an
+expensive drafter can be slower in wall-clock than one accepting $2.8$ tokens
+cheaply. Both numbers are needed; papers routinely lead with the flattering one.
+
+\paragraph{Batch size one.} As \cref{sec:systems} argues, single-sequence
+measurement is the regime most favourable to speculation and the least
+representative of serving. Reporting only batch-1 results is the single largest
+source of the gap between published and deployed speedups.
+
+\paragraph{Workload sensitivity.} Acceptance varies enormously across task type ---
+code and summarisation are easy, open-ended creative generation is hard. A speedup
+quoted without its workload mix is close to meaningless, and retrieval-based methods
+(\cref{sec:draft-retrieval}) are especially sensitive: their reported numbers range
+from transformative to negligible depending entirely on how much the output copies
+the input.
+
+\paragraph{Baseline strength.} Speculative speedups are measured against a baseline
+that is often not itself optimised. A $2\times$ speedup over an unbatched
+Hugging Face generate loop may be no speedup at all over a well-configured vLLM
+deployment.
+
+Spec-Bench, introduced alongside \citet{xia2024unlocking}, is the field's most
+serious attempt at a common yardstick: a fixed set of task categories evaluated on
+identical hardware with both block efficiency and wall-clock reported. Its adoption
+has been partial. We would argue for extending it in the direction the analysis
+above implies --- results reported as a curve over batch size rather than a single
+number, and a required statistical check of distributional equivalence for any method
+claiming losslessness (\cref{sec:verify-lossless}). Until a speedup claim carries its
+batch size, its workload, and its baseline configuration, it is not a claim that can
+be compared with another.
+
+\takeaway{The theory of the single-sequence case is settled; the theory that would
+matter --- acceptance as a context-dependent process, and a predictive cost model
+under batching --- does not exist. Evaluation practice is the field's binding
+constraint: block efficiency and wall-clock measure different things, batch-1 numbers
+do not transfer, and losslessness is asserted far more often than it is tested.}

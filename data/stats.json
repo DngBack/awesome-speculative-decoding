@@ -1,0 +1,231 @@
+{
+  "snapshot": "2026-07-25",
+  "snapshot_months": 7,
+  "n_papers": 746,
+  "n_curated": 45,
+  "n_landmark": 16,
+  "n_with_arxiv": 579,
+  "year_min": 2018,
+  "year_max": 2026,
+  "per_year": {
+    "2018": 1,
+    "2022": 2,
+    "2023": 16,
+    "2024": 114,
+    "2025": 244,
+    "2026": 369
+  },
+  "per_branch": {
+    "Drafting": 265,
+    "Theory & Eval": 34,
+    "Verification": 88,
+    "Training": 25,
+    "Systems": 223,
+    "Applications": 111
+  },
+  "per_branch_year": {
+    "Drafting": {
+      "2023": 5,
+      "2024": 45,
+      "2018": 1,
+      "2022": 1,
+      "2025": 84,
+      "2026": 129
+    },
+    "Theory & Eval": {
+      "2024": 6,
+      "2025": 12,
+      "2026": 16
+    },
+    "Verification": {
+      "2022": 1,
+      "2023": 4,
+      "2024": 27,
+      "2025": 26,
+      "2026": 30
+    },
+    "Training": {
+      "2023": 2,
+      "2024": 6,
+      "2025": 9,
+      "2026": 8
+    },
+    "Systems": {
+      "2024": 18,
+      "2023": 5,
+      "2025": 72,
+      "2026": 128
+    },
+    "Applications": {
+      "2024": 12,
+      "2025": 41,
+      "2026": 58
+    }
+  },
+  "per_category": {
+    "draft-self": 37,
+    "survey": 18,
+    "verify-lossless": 35,
+    "draft-heads": 52,
+    "draft-retrieval": 22,
+    "train-distill": 19,
+    "verify-tree": 36,
+    "draft-mtp": 27,
+    "verify-multidraft": 5,
+    "sys-batching": 122,
+    "app-longcontext": 10,
+    "sys-edge": 36,
+    "draft-independent": 120,
+    "sys-memory": 42,
+    "verify-relaxed": 12,
+    "draft-cascade": 7,
+    "train-online": 5,
+    "sys-distributed": 13,
+    "theory-optimal": 3,
+    "app-reasoning": 40,
+    "app-multimodal": 36,
+    "app-agents": 5,
+    "eval-benchmark": 8,
+    "train-arch": 1,
+    "app-domain": 3,
+    "sys-impl": 10,
+    "app-moe": 4,
+    "app-diffusion": 12,
+    "theory-analysis": 5,
+    "app-rag": 1
+  },
+  "flags": {
+    "lossless": 89,
+    "training-free": 97,
+    "tree": 70,
+    "open-source": 142,
+    "adaptive": 230
+  },
+  "top_cited": [
+    {
+      "title": "DeepSeek-V3 Technical Report",
+      "year": 2024,
+      "citations": 247
+    },
+    {
+      "title": "SpecInfer: Accelerating Large Language Model Serving with Tree-based Speculative Inference and Verification",
+      "year": 2024,
+      "citations": 237
+    },
+    {
+      "title": "Draft& Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding",
+      "year": 2023,
+      "citations": 155
+    },
+    {
+      "title": "EdgeLLM: Fast On-Device LLM Inference With Speculative Decoding",
+      "year": 2024,
+      "citations": 90
+    },
+    {
+      "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation",
+      "year": 2022,
+      "citations": 90
+    },
+    {
+      "title": "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding",
+      "year": 2024,
+      "citations": 76
+    },
+    {
+      "title": "Fast Inference from Transformers via Speculative Decoding",
+      "year": 2022,
+      "citations": 68
+    },
+    {
+      "title": "EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees",
+      "year": 2024,
+      "citations": 63
+    },
+    {
+      "title": "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding",
+      "year": 2024,
+      "citations": 62
+    },
+    {
+      "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+      "year": 2023,
+      "citations": 56
+    },
+    {
+      "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+      "year": 2024,
+      "citations": 52
+    },
+    {
+      "title": "REST: Retrieval-Based Speculative Decoding",
+      "year": 2023,
+      "citations": 52
+    },
+    {
+      "title": "PAPI: Exploiting Dynamic Parallelism in Large Language Model Decoding with a Processing-In-Memory-Enabled Computing System",
+      "year": 2025,
+      "citations": 24
+    },
+    {
+      "title": "Distributed Adaptive Speculative Decoding: Accelerating Large Language Model Inference With Context-Aware Draft Selection",
+      "year": 2026,
+      "citations": 18
+    },
+    {
+      "title": "PipeInfer: Accelerating LLM Inference using Asynchronous Pipelined Speculation",
+      "year": 2024,
+      "citations": 18
+    },
+    {
+      "title": "SLED: A Speculative LLM Decoding Framework for Efficient Edge Serving",
+      "year": 2025,
+      "citations": 18
+    },
+    {
+      "title": "Efficiency Unleashed: Inference Acceleration for LLM-based Recommender Systems with Speculative Decoding",
+      "year": 2024,
+      "citations": 16
+    },
+    {
+      "title": "OPT-Tree: Speculative Decoding with Adaptive Draft Tree Structure",
+      "year": 2024,
+      "citations": 14
+    },
+    {
+      "title": "LLMCad: Fast and Scalable On-device Large Language Model Inference",
+      "year": 2023,
+      "citations": 13
+    },
+    {
+      "title": "SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices",
+      "year": 2024,
+      "citations": 13
+    },
+    {
+      "title": "Break the Sequential Dependency of LLM Inference Using Lookahead Decoding",
+      "year": 2024,
+      "citations": 12
+    },
+    {
+      "title": "DistillSpec: Improving Speculative Decoding via Knowledge Distillation",
+      "year": 2023,
+      "citations": 12
+    },
+    {
+      "title": "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty",
+      "year": 2024,
+      "citations": 12
+    },
+    {
+      "title": "SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification",
+      "year": 2023,
+      "citations": 12
+    },
+    {
+      "title": "Speculative Decoding with Big Little Decoder",
+      "year": 2023,
+      "citations": 11
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+# Curated seed: the papers a speculative-decoding survey must not miss.
+#
+# Titles ONLY -- identifiers (arXiv id, DOI, venue, citations) are resolved
+# automatically from the harvested OpenAlex corpus by scripts/merge_seed.py, so
+# that no identifier in this repo is ever transcribed from memory.
+# Anything that fails to resolve is reported in data/seed_unresolved.yaml.
+#
+# `primary` here OVERRIDES the keyword classifier -- these are hand-assigned.
+# `note` is the one-line annotation shown in the README.
+
+- title: "Blockwise Parallel Decoding for Deep Autoregressive Models"
+  primary: draft-mtp
+  note: "The 2018 precursor: extra output heads predict several tokens, verified in one pass."
+  landmark: true
+
+- title: "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation"
+  primary: draft-independent
+  note: "Early seq2seq formulation of draft-then-verify."
+
+- title: "Fast Inference from Transformers via Speculative Decoding"
+  primary: verify-lossless
+  note: "Founding paper. Introduces speculative decoding and the modified rejection-sampling rule that provably preserves the target distribution."
+  landmark: true
+
+- title: "Accelerating Large Language Model Decoding with Speculative Sampling"
+  primary: verify-lossless
+  note: "Concurrent founding paper; scales speculative sampling to Chinchilla."
+  landmark: true
+
+- title: "SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification"
+  primary: verify-tree
+  note: "Introduces token-tree verification with a block-causal tree attention mask."
+  landmark: true
+
+- title: "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads"
+  primary: draft-heads
+  note: "Extra decoding heads on the target model plus typical acceptance; no separate draft model."
+  landmark: true
+
+- title: "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty"
+  primary: draft-heads
+  note: "Autoregress in feature space rather than token space; large gain in acceptance length."
+  landmark: true
+
+- title: "EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees"
+  primary: verify-tree
+  note: "Context-dependent dynamic draft trees using drafter confidence."
+
+- title: "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test"
+  primary: draft-heads
+  note: "Removes the feature-prediction constraint and fuses multi-layer features; scales with training data."
+
+- title: "Break the Sequential Dependency of LLM Inference Using Lookahead Decoding"
+  primary: draft-self
+  note: "Jacobi-style parallel n-gram generation and verification; no draft model."
+  landmark: true
+
+- title: "Draft & Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding"
+  primary: draft-self
+  note: "The target model drafts for itself by skipping a selected subset of its own layers."
+  landmark: true
+
+- title: "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding"
+  primary: draft-self
+  note: "Layer-dropout training makes early exits accurate enough to draft, sharing one KV cache."
+
+- title: "Kangaroo: Lossless Self-Speculative Decoding via Double Early Exiting"
+  primary: draft-self
+
+- title: "SWIFT: On-the-Fly Self-Speculative Decoding for LLM Inference Acceleration"
+  primary: draft-self
+
+- title: "REST: Retrieval-Based Speculative Decoding"
+  primary: draft-retrieval
+  note: "Drafts retrieved from a datastore instead of generated; fully training-free."
+  landmark: true
+
+- title: "Inference with Reference: Lossless Acceleration of Large Language Models"
+  primary: draft-retrieval
+  note: "LLMA: copy spans from the prompt/context when output overlaps the input."
+
+- title: "SAM-Decoding: Speculative Decoding via Suffix Automaton"
+  primary: draft-retrieval
+
+- title: "Turning Trash into Treasure: Accelerating Inference of Large Language Models with Token Recycling"
+  primary: draft-retrieval
+
+- title: "Ouroboros: Generating Longer Drafts Phrase by Phrase for Faster Speculative Decoding"
+  primary: draft-retrieval
+
+- title: "Better & Faster Large Language Models via Multi-token Prediction"
+  primary: draft-mtp
+  note: "Multi-token prediction as a pretraining objective; the model becomes its own drafter."
+  landmark: true
+
+- title: "DeepSeek-V3 Technical Report"
+  primary: draft-mtp
+  note: "Ships an MTP module in a frontier production model, used directly for speculative decoding at serving time."
+
+- title: "Hydra: Sequentially-Dependent Draft Heads for Medusa Decoding"
+  primary: draft-heads
+
+- title: "Recurrent Drafter for Fast Speculative Decoding in Large Language Models"
+  primary: draft-heads
+
+- title: "Falcon: Faster and Parallel Inference of Large Language Models through Enhanced Semi-Autoregressive Drafting and Custom-Designed Decoding Tree"
+  primary: draft-heads
+
+- title: "Accelerating LLM Inference with Staged Speculative Decoding"
+  primary: draft-cascade
+
+- title: "Cascade Speculative Drafting for Even Faster LLM Inference"
+  primary: draft-cascade
+
+- title: "Speculative Decoding with Big Little Decoder"
+  primary: verify-relaxed
+  note: "Fallback/rollback policy between a small and a large model; trades exactness for latency."
+
+- title: "Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding"
+  primary: verify-tree
+  note: "Treats tree topology as an optimisation problem solved against a hardware cost model."
+  landmark: true
+
+- title: "SpecTr: Fast Speculative Decoding via Optimal Transport"
+  primary: verify-multidraft
+  note: "Casts multi-draft acceptance as optimal transport, giving a principled optimal rule."
+  landmark: true
+
+- title: "Multi-Candidate Speculative Decoding"
+  primary: verify-multidraft
+
+- title: "Multi-Draft Speculative Sampling: Canonical Architectures and Theoretical Limits"
+  primary: theory-optimal
+
+- title: "DistillSpec: Improving Speculative Decoding via Knowledge Distillation"
+  primary: train-distill
+  note: "Aligns drafter to target by distillation; acceptance rate is an alignment metric."
+  landmark: true
+
+- title: "Online Speculative Decoding"
+  primary: train-online
+  note: "Continuously retrains the drafter on the live query distribution using spare serving capacity."
+
+- title: "CLLMs: Consistency Large Language Models"
+  primary: draft-self
+
+- title: "Optimizing Speculative Decoding for Serving Large Language Models Using Goodput"
+  primary: sys-batching
+  note: "SmartSpec: chooses speculation length per request from a goodput model."
+  landmark: true
+
+- title: "The Synergy of Speculative Decoding and Batching in Serving Large Language Models"
+  primary: sys-batching
+  note: "Shows the optimal speculation length shrinks as batch size grows."
+
+- title: "Decoding Speculative Decoding"
+  primary: sys-batching
+  note: "Empirical study of how draft-model choice interacts with throughput."
+
+- title: "TriForce: Lossless Acceleration of Long Sequence Generation with Hierarchical Speculative Decoding"
+  primary: app-longcontext
+  note: "Hierarchical speculation targeting the long-context KV-cache bottleneck."
+  landmark: true
+
+- title: "MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding"
+  primary: app-longcontext
+  note: "Shows speculation can *increase* throughput at long context and large batch."
+
+- title: "SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices"
+  primary: sys-memory
+
+- title: "LLMCad: Fast and Scalable On-device Large Language Model Inference"
+  primary: sys-edge
+
+- title: "EdgeLLM: Fast On-Device LLM Inference With Speculative Decoding"
+  primary: sys-edge
+
+- title: "Parallel Speculative Decoding with Adaptive Draft Length"
+  primary: sys-distributed
+
+- title: "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding"
+  primary: survey
+  note: "The reference prior survey; also introduces Spec-Bench."
+  landmark: true
+
+- title: "Beyond the Speculative Game: A Survey of Speculative Execution in Large Language Models"
+  primary: survey
