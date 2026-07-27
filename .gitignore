@@ -27,3 +27,5 @@ venv/
 # data/stats.json ARE tracked -- they are the reproducible outputs people need.
 data/candidates_*.jsonl
 data/dropped.jsonl
+paper/*
+paper-draft/*
