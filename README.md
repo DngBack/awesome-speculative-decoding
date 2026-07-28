@@ -1,9 +1,5 @@
 # Awesome Speculative Decoding [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
-> A curated, **data-driven** reading list on speculative decoding for large language models —
-> the draft-then-verify family of methods that accelerates autoregressive generation without
-> (necessarily) changing what the model would have said.
-
 **745 papers** (2018–2026), 52 hand-annotated. The corpus is harvested
 programmatically from OpenAlex, filtered for relevance, and classified against the taxonomy in
 [notes/taxonomy.md](notes/taxonomy.md) — so it is reproducible and re-runnable rather than a
