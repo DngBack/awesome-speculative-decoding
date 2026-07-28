@@ -72,6 +72,23 @@ FLAG_BADGE = {
 
 MAX_PER_SECTION = 40  # keep the list readable; the full corpus lives in data/
 
+READING_LABEL = {
+    "core": "Must read",
+    "recommended": "Editorial pick",
+}
+READING_ORDER = {tier: i for i, tier in enumerate(READING_LABEL)}
+
+# Some taxonomy branches are better learned from living software than from a
+# paper. Keep that exception explicit instead of promoting a weak paper merely
+# to make every category look symmetrical.
+NON_PAPER_GUIDANCE = {
+    "sys-impl": (
+        "This branch changes faster than papers can track it. Start with the current "
+        "vLLM, TensorRT-LLM, SGLang, llama.cpp, or Hugging Face documentation for "
+        "your stack, then use the papers below for implementation case studies."
+    ),
+}
+
 
 def load() -> list[dict]:
     with (DATA / "papers.yaml").open(encoding="utf-8") as fh:
@@ -104,7 +121,9 @@ def fmt(p: dict) -> str:
     meta = " · ".join(bits)
 
     badges = "".join(f" `{FLAG_BADGE[f]}`" for f in p.get("flags", []) if f in FLAG_BADGE)
-    star = "⭐ " if p.get("landmark") else ""
+    # Stars are reserved for the reading guide; use a distinct mark for
+    # historical landmarks so the two concepts cannot be confused.
+    star = "◆ " if p.get("landmark") else ""
 
     line = f"- {star}{head}"
     if meta:
@@ -116,15 +135,44 @@ def fmt(p: dict) -> str:
     return line
 
 
+def compact_link(p: dict, label: str | None = None) -> str:
+    """A short paper link for the reading guide and horizontal timeline."""
+    title = (label or p["title"]).replace("[", "(").replace("]", ")").strip()
+    url = link_for(p)
+    return f"[{title}]({url})" if url else f"**{title}**"
+
+
+def reading_sort_key(p: dict) -> tuple:
+    return (READING_ORDER.get(p.get("reading"), 99),
+            p.get("first_public") or p.get("date") or f"{p.get('year') or 9999}-12-31",
+            p["title"])
+
+
 def main() -> None:
     papers = load()
     by_cat: dict[str, list[dict]] = defaultdict(list)
+    reading_by_cat: dict[str, list[dict]] = defaultdict(list)
+    known_categories = {cid for _, cats in SECTIONS for cid, _, _ in cats}
     for p in papers:
         if p.get("primary"):
             by_cat[p["primary"]].append(p)
+        if p.get("reading") in READING_LABEL:
+            for cid in p.get("reading_for") or [p.get("primary")]:
+                if cid:
+                    if cid not in known_categories:
+                        raise ValueError(f"{p['title']}: unknown reading_for category {cid!r}")
+                    reading_by_cat[cid].append(p)
     for lst in by_cat.values():
         lst.sort(key=lambda p: (not p.get("landmark"), not p.get("curated"),
                                 -(p.get("citations") or 0), p["title"]))
+    for lst in reading_by_cat.values():
+        lst.sort(key=reading_sort_key)
+
+    core_path = sorted(
+        (p for p in papers if p.get("reading") == "core"),
+        key=lambda p: (p.get("first_public") or p.get("date")
+                       or f"{p.get('year') or 9999}-12-31", p["title"]),
+    )
 
     years = Counter(p["year"] for p in papers if p.get("year"))
     n_cur = sum(1 for p in papers if p.get("curated"))
@@ -146,7 +194,7 @@ def main() -> None:
     A("snapshot of one person's reading. This list is the companion artifact to a survey paper;")
     A("the LaTeX source lives in [paper/](paper/).")
     A("")
-    A("⭐ marks a landmark paper — a good place to start.")
+    A("⭐ **Start here** · ⭐⭐ **Must read** · ⭐⭐⭐ **Add-on** · ◆ historical landmark")
     A("")
     A("---")
     A("")
@@ -165,6 +213,7 @@ def main() -> None:
     A("")
     A("## Contents")
     A("")
+    A("- [Reading Guide & Timeline](#reading-guide--timeline)")
     for section, cats in SECTIONS:
         anchor = section.lower().replace(" & ", "--").replace(" ", "-").replace(":", "").replace(",", "")
         A(f"- [{section}](#{anchor})")
@@ -176,6 +225,23 @@ def main() -> None:
     A("- [Statistics](#statistics)")
     A("- [Contributing](#contributing)")
     A("")
+    A("---")
+    A("")
+
+    A("## Reading Guide & Timeline")
+    A("")
+    A("Follow the must-read line from left to right, then use the short picks inside each category.")
+    A("")
+    if core_path:
+        timeline = []
+        for p in core_path:
+            date = p.get("first_public") or p.get("date") or str(p.get("year") or "n.d.")
+            stamp = date[:7] if len(date) >= 7 else date
+            timeline.append(f"**{stamp}** {compact_link(p, p.get('timeline_label'))}")
+        A("**⭐⭐ Must-read timeline, by first public appearance:**")
+        A("")
+        A(" → ".join(timeline))
+        A("")
     A("---")
     A("")
 
@@ -193,10 +259,40 @@ def main() -> None:
             if blurb:
                 A(f"*{blurb}*")
                 A("")
-            for p in items[:MAX_PER_SECTION]:
+            picks = reading_by_cat.get(cid, [])
+            if picks:
+                A("> **Reading picks**")
+                A(">")
+                has_core = any(p.get("reading") == "core" for p in picks)
+                first_recommendation = True
+                for p in picks:
+                    if p.get("reading") == "core":
+                        stars = "⭐⭐"
+                    elif not has_core and first_recommendation:
+                        stars = "⭐"
+                        first_recommendation = False
+                    else:
+                        stars = "⭐⭐⭐"
+                        first_recommendation = False
+                    A(f"> - {stars} {compact_link(p)}")
+                A("")
+            elif cid in NON_PAPER_GUIDANCE:
+                A("> **Implementation-first reading**")
+                A(">")
+                A(f"> {NON_PAPER_GUIDANCE[cid]}")
+                A("")
+
+            picked_primary_titles = {
+                p["title"] for p in picks if p.get("primary") == cid
+            }
+            remaining = [p for p in items if p["title"] not in picked_primary_titles]
+            if remaining:
+                A("**More papers in this category**")
+                A("")
+            for p in remaining[:MAX_PER_SECTION]:
                 A(fmt(p))
-            if len(items) > MAX_PER_SECTION:
-                A(f"- *… and {len(items) - MAX_PER_SECTION} more in "
+            if len(remaining) > MAX_PER_SECTION:
+                A(f"- *… and {len(remaining) - MAX_PER_SECTION} more in "
                   f"[`data/papers.yaml`](data/papers.yaml) under `primary: {cid}`.*")
             A("")
 

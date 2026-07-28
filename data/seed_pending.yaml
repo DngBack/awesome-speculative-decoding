@@ -13,42 +13,8 @@
 #   * build_bib.py emits these with a visible "identifier pending" note, so an
 #     unverified reference is obvious in the rendered PDF rather than silent.
 #
-# TO CLEAR THIS FILE: run `make resolve` once the OpenAlex budget resets
-# (midnight UTC) or arXiv stops throttling. Anything that resolves is removed
-# from here automatically on the next `make merge`.
-
-- title: "Blockwise Parallel Decoding for Deep Autoregressive Models"
-  authors: ["Mitchell Stern", "Noam Shazeer", "Jakob Uszkoreit"]
-  year: 2018
-  venue: "Advances in Neural Information Processing Systems"
-  primary: draft-mtp
-  note: "The 2018 precursor: extra output heads predict several tokens, verified in one pass."
-  landmark: true
-  verified: false
-
-- title: "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test"
-  authors: ["Yuhui Li", "Fangyun Wei", "Chao Zhang", "Hongyang Zhang"]
-  year: 2025
-  venue: null
-  primary: draft-heads
-  note: "Removes the feature-prediction constraint and fuses multi-layer features; scales with training data."
-  verified: false
-
-- title: "Inference with Reference: Lossless Acceleration of Large Language Models"
-  authors: ["Nan Yang", "Tao Ge", "Liang Wang", "Binxing Jiao", "Daxin Jiang",
-            "Linjun Yang", "Rangan Majumder", "Furu Wei"]
-  year: 2023
-  venue: null
-  primary: draft-retrieval
-  note: "LLMA: copy spans from the prompt/context when output overlaps the input."
-  verified: false
-
-- title: "Optimizing Speculative Decoding for Serving Large Language Models Using Goodput"
-  authors: ["Xiaoxuan Liu", "Cade Daniel", "Langxiang Hu", "Woosuk Kwon", "Zhuohan Li",
-            "Xiangxi Mo", "Alvin Cheung", "Zhijie Deng", "Ion Stoica", "Hao Zhang"]
-  year: 2024
-  venue: null
-  primary: sys-batching
-  note: "SmartSpec: chooses speculation length per request from a goodput model."
-  landmark: true
-  verified: false
+# TO RETRY THIS FILE: run `make resolve` once the OpenAlex budget resets
+# (midnight UTC) or arXiv stops throttling, then remove fallback entries that
+# now have verified records in `data/resolved_arxiv.yaml` or the OpenAlex sweep.
+#
+# No unresolved fallbacks in the current snapshot.

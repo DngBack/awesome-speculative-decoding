@@ -131,3 +131,19 @@ Applied *in addition* to the primary category:
   anything below threshold lands in `data/needs_review.jsonl` for manual triage. Rules
   are a *first pass*, never the final word — `data/papers.yaml` is hand-editable and
   always wins.
+
+## Editorial reading guide (orthogonal to taxonomy)
+
+Taxonomy placement and reading priority are deliberately separate. A paper may have
+one primary category yet be recommended in several branches through `reading_for`.
+Likewise, `landmark: true` records historical impact but does not automatically make a
+paper the best pedagogical entry point.
+
+- ⭐ — the first recommended entry point when a branch has no core paper.
+- ⭐⭐ (`reading: core`) — must-read work on the short chronological timeline.
+- ⭐⭐⭐ — subsequent `reading: recommended` papers: useful add-ons and follow-ups.
+- `first_public` — date of the first public version, used only for chronological
+  ordering; it must not be replaced by a later venue publication date.
+
+These fields are hand-curated in `data/seed.yaml`. Citation counts and the automated
+classifier never assign reading priority.

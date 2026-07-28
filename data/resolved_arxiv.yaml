@@ -1,0 +1,83 @@
+- title: Blockwise Parallel Decoding for Deep Autoregressive Models
+  arxiv: '1811.03115'
+  year: 2018
+  authors:
+  - Mitchell Stern
+  - Noam Shazeer
+  - Jakob Uszkoreit
+  url: http://arxiv.org/abs/1811.03115v1
+  abstract: Deep autoregressive sequence-to-sequence models have demonstrated impressive
+    performance across a wide variety of tasks in recent years. While common architecture
+    classes such as recurrent, convolutional, and self-attention networks make different
+    trade-offs between the amount of computation needed per layer and the length of
+    the critical path at training time, generation still remains an inherently sequential
+    process. To overcome this limitation, we propose a novel blockwise parallel decoding
+    scheme in which we make predictions for multiple time steps in parallel then back
+    off to the longest prefix validated by a scoring model. This allows for substantial
+    theoretical improvements in generation speed when applied to architectures that
+    can process output sequences in parallel. We verify our approach empirically through
+    a series of experiments using state-of-the-art self-attention models for machine
+    translation and image super-resolution, achieving iteration reductions of up to
+    2x over a baseline greedy decoder with no loss in quality, or up to 7x in exchange
+    for a slight decrease in performance. In terms of wall-clock time, our fastest
+    models exhibit real-time speedups of up to 4x over standard greedy decoding.
+  match_score: 1.0
+  primary: draft-mtp
+  source: arxiv
+- title: 'EAGLE-3: Scaling up Inference Acceleration of Large Language Models via
+    Training-Time Test'
+  arxiv: '2503.01840'
+  year: 2025
+  authors:
+  - Yuhui Li
+  - Fangyun Wei
+  - Chao Zhang
+  - Hongyang Zhang
+  url: http://arxiv.org/abs/2503.01840v3
+  abstract: The sequential nature of modern LLMs makes them expensive and slow, and
+    speculative sampling has proven to be an effective solution to this problem. Methods
+    like EAGLE perform autoregression at the feature level, reusing top-layer features
+    from the target model to achieve better results than vanilla speculative sampling.
+    A growing trend in the LLM community is scaling up training data to improve model
+    intelligence without increasing inference costs. However, we observe that scaling
+    up data provides limited improvements for EAGLE. We identify that this limitation
+    arises from EAGLE's feature prediction constraints. In this paper, we introduce
+    EAGLE-3, which abandons feature prediction in favor of direct token prediction
+    and replaces reliance on top-layer features with multi-layer feature fusion via
+    a technique named training-time test. These improvements significantly enhance
+    performance and enable the draft model to fully benefit from scaling up training
+    data. Our experiments include both chat models and reasoning models, evaluated
+    on five tasks. The results show that EAGLE-3 achieves a speedup ratio up to 6.5x,
+    with about 1.4x improvement over EAGLE-2. In the SGLang framework, EAGLE-3 achieves
+    a 1.38x throughput improvement at a batch size of 64. The code is available at
+    https://github.com/SafeAILab/EAGLE.
+  match_score: 1.0
+  primary: draft-heads
+  source: arxiv
+- title: 'Inference with Reference: Lossless Acceleration of Large Language Models'
+  arxiv: '2304.04487'
+  year: 2023
+  authors:
+  - Nan Yang
+  - Tao Ge
+  - Liang Wang
+  - Binxing Jiao
+  - Daxin Jiang
+  - Linjun Yang
+  - Rangan Majumder
+  - Furu Wei
+  url: http://arxiv.org/abs/2304.04487v1
+  abstract: We propose LLMA, an LLM accelerator to losslessly speed up Large Language
+    Model (LLM) inference with references. LLMA is motivated by the observation that
+    there are abundant identical text spans between the decoding result by an LLM
+    and the reference that is available in many real world scenarios (e.g., retrieved
+    documents). LLMA first selects a text span from the reference and copies its tokens
+    to the decoder and then efficiently checks the tokens' appropriateness as the
+    decoding result in parallel within one decoding step. The improved computational
+    parallelism allows LLMA to achieve over 2x speed-up for LLMs with identical generation
+    results as greedy decoding in many practical generation scenarios where significant
+    overlap between in-context reference and outputs exists (e.g., search engines
+    and multi-turn conversations).
+  match_score: 1.0
+  primary: draft-retrieval
+  source: arxiv

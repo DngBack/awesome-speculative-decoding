@@ -12,57 +12,102 @@
   primary: draft-mtp
   note: "The 2018 precursor: extra output heads predict several tokens, verified in one pass."
   landmark: true
+  reading: core
+  reading_note: "Start with the pre-LLM precursor: parallel future-token heads plus longest-prefix verification."
+  first_public: "2018-11-07"
+  timeline_label: "Blockwise"
 
 - title: "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation"
   primary: draft-independent
   note: "Early seq2seq formulation of draft-then-verify."
+  reading: core
+  reading_note: "Introduces a learned independent drafter and efficient verification before the modern LLM formulation."
+  first_public: "2022-03-30"
+  timeline_label: "SpecDec"
 
 - title: "Fast Inference from Transformers via Speculative Decoding"
   primary: verify-lossless
   note: "Founding paper. Introduces speculative decoding and the modified rejection-sampling rule that provably preserves the target distribution."
   landmark: true
+  reading: core
+  reading_note: "Read for the exact rejection-sampling rule and the proof that target-model outputs are preserved."
+  first_public: "2022-11-30"
+  timeline_label: "Exact SD"
 
 - title: "Accelerating Large Language Model Decoding with Speculative Sampling"
   primary: verify-lossless
   note: "Concurrent founding paper; scales speculative sampling to Chinchilla."
   landmark: true
+  reading: recommended
+  reading_note: "Read beside Leviathan et al. for the concurrent large-scale formulation and distributed Chinchilla results."
+  first_public: "2023-02-02"
 
 - title: "SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification"
   primary: verify-tree
   note: "Introduces token-tree verification with a block-causal tree attention mask."
   landmark: true
+  reading: core
+  reading_note: "The clearest entry point to token trees, tree attention masks, and parallel branch verification."
+  first_public: "2023-05-16"
+  timeline_label: "SpecInfer"
 
 - title: "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads"
   primary: draft-heads
   note: "Extra decoding heads on the target model plus typical acceptance; no separate draft model."
   landmark: true
+  reading: core
+  reading_note: "Establishes the multi-head drafter family and shows how heads, token trees, and relaxed acceptance fit together."
+  first_public: "2024-01-19"
+  timeline_label: "Medusa"
 
 - title: "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty"
   primary: draft-heads
   note: "Autoregress in feature space rather than token space; large gain in acceptance length."
   landmark: true
+  reading: core
+  reading_for: [draft-heads, app-moe]
+  reading_note: "The key feature-level drafting paper; also includes an important Mixtral MoE evaluation."
+  first_public: "2024-01-26"
+  timeline_label: "EAGLE"
 
 - title: "EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees"
   primary: verify-tree
   note: "Context-dependent dynamic draft trees using drafter confidence."
+  reading: recommended
+  reading_note: "Follow EAGLE with this context-aware tree construction method driven by calibrated drafter confidence."
+  first_public: "2024-06-24"
 
 - title: "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test"
   primary: draft-heads
   note: "Removes the feature-prediction constraint and fuses multi-layer features; scales with training data."
+  reading: recommended
+  reading_for: [draft-heads, train-arch]
+  reading_note: "Read for the modern EAGLE drafter architecture: direct token prediction, multi-layer fusion, and data scaling."
+  first_public: "2025-03-03"
 
 - title: "Break the Sequential Dependency of LLM Inference Using Lookahead Decoding"
   primary: draft-self
   note: "Jacobi-style parallel n-gram generation and verification; no draft model."
   landmark: true
+  reading: recommended
+  reading_note: "A distinct self-drafting route based on Jacobi iteration; useful when no auxiliary model or datastore is available."
+  first_public: "2024-02-03"
 
 - title: "Draft & Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding"
   primary: draft-self
   note: "The target model drafts for itself by skipping a selected subset of its own layers."
   landmark: true
+  reading: core
+  reading_note: "The canonical training-free self-speculation paper: draft by skipping the target model's own layers."
+  first_public: "2023-09-15"
+  timeline_label: "Draft & Verify"
 
 - title: "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding"
   primary: draft-self
   note: "Layer-dropout training makes early exits accurate enough to draft, sharing one KV cache."
+  reading: recommended
+  reading_note: "A practical follow-up when training can be changed to make early-exit drafts reliable and KV-cache sharing cheap."
+  first_public: "2024-04-25"
 
 - title: "Kangaroo: Lossless Self-Speculative Decoding via Double Early Exiting"
   primary: draft-self
@@ -74,10 +119,17 @@
   primary: draft-retrieval
   note: "Drafts retrieved from a datastore instead of generated; fully training-free."
   landmark: true
+  reading: core
+  reading_note: "The essential model-free branch: retrieve draft continuations instead of running a draft network."
+  first_public: "2023-11-14"
+  timeline_label: "REST"
 
 - title: "Inference with Reference: Lossless Acceleration of Large Language Models"
   primary: draft-retrieval
   note: "LLMA: copy spans from the prompt/context when output overlaps the input."
+  reading: recommended
+  reading_note: "Read when outputs overlap supplied context: LLMA copies reference spans and verifies them losslessly."
+  first_public: "2023-04-10"
 
 - title: "SAM-Decoding: Speculative Decoding via Suffix Automaton"
   primary: draft-retrieval
@@ -92,10 +144,17 @@
   primary: draft-mtp
   note: "Multi-token prediction as a pretraining objective; the model becomes its own drafter."
   landmark: true
+  reading: core
+  reading_note: "Connects multi-token pretraining to both model quality and a built-in speculative drafter."
+  first_public: "2024-04-30"
+  timeline_label: "MTP"
 
 - title: "DeepSeek-V3 Technical Report"
   primary: draft-mtp
   note: "Ships an MTP module in a frontier production model, used directly for speculative decoding at serving time."
+  reading: recommended
+  reading_note: "A production-scale case study showing MTP carried from training into deployment-time speculative decoding."
+  first_public: "2024-12-27"
 
 - title: "Hydra: Sequentially-Dependent Draft Heads for Medusa Decoding"
   primary: draft-heads
@@ -108,6 +167,10 @@
 
 - title: "Accelerating LLM Inference with Staged Speculative Decoding"
   primary: draft-cascade
+  note: "Adds an intermediate model tier so drafting itself can be accelerated by speculation."
+  reading: recommended
+  reading_note: "The cleanest starting point for cascades: understand when a second speculative stage repays its extra coordination."
+  first_public: "2023-08-08"
 
 - title: "Cascade Speculative Drafting for Even Faster LLM Inference"
   primary: draft-cascade
@@ -115,73 +178,182 @@
 - title: "Speculative Decoding with Big Little Decoder"
   primary: verify-relaxed
   note: "Fallback/rollback policy between a small and a large model; trades exactness for latency."
+  reading: recommended
+  reading_note: "A useful contrast with lossless SD: the fallback policy makes the latency-versus-quality trade explicit."
+  first_public: "2023-02-15"
 
 - title: "Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding"
   primary: verify-tree
   note: "Treats tree topology as an optimisation problem solved against a hardware cost model."
   landmark: true
+  reading: recommended
+  reading_note: "Go deeper on token trees as an optimization problem tied to sampling temperature and measured hardware cost."
+  first_public: "2024-02-19"
 
 - title: "SpecTr: Fast Speculative Decoding via Optimal Transport"
   primary: verify-multidraft
   note: "Casts multi-draft acceptance as optimal transport, giving a principled optimal rule."
   landmark: true
+  reading: recommended
+  reading_for: [verify-multidraft, theory-optimal]
+  reading_note: "The principled entry to multi-draft acceptance via optimal transport and approximate optimal algorithms."
+  first_public: "2023-10-23"
 
 - title: "Multi-Candidate Speculative Decoding"
   primary: verify-multidraft
 
 - title: "Multi-Draft Speculative Sampling: Canonical Architectures and Theoretical Limits"
   primary: theory-optimal
+  note: "Decomposes multi-draft sampling into canonical architectures and characterizes their theoretical limits."
+  reading: recommended
+  reading_note: "Read after SpecTr for the canonical decomposition and limits of multi-draft architectures."
+  first_public: "2024-10-23"
 
 - title: "DistillSpec: Improving Speculative Decoding via Knowledge Distillation"
   primary: train-distill
   note: "Aligns drafter to target by distillation; acceptance rate is an alignment metric."
   landmark: true
+  reading: core
+  reading_note: "Explains why acceptance is an alignment problem and which on-policy data and divergences improve it."
+  first_public: "2023-10-12"
+  timeline_label: "DistillSpec"
 
 - title: "Online Speculative Decoding"
   primary: train-online
   note: "Continuously retrains the drafter on the live query distribution using spare serving capacity."
+  reading: recommended
+  reading_note: "The starting point for adapting a drafter online as live traffic drifts away from its training distribution."
+  first_public: "2023-10-11"
 
 - title: "CLLMs: Consistency Large Language Models"
   primary: draft-self
 
-- title: "Optimizing Speculative Decoding for Serving Large Language Models Using Goodput"
+- title: "TurboSpec: Closed-loop Speculation Control System for Optimizing LLM Serving Goodput"
   primary: sys-batching
-  note: "SmartSpec: chooses speculation length per request from a goodput model."
+  note: "TurboSpec (introduced as SmartSpec) chooses speculation length per request from a serving-goodput model."
   landmark: true
+  reading: recommended
+  reading_note: "The systems read for continuous batching: speculation length must react to load and acceptance."
+  first_public: "2024-06-20"
 
 - title: "The Synergy of Speculative Decoding and Batching in Serving Large Language Models"
   primary: sys-batching
   note: "Shows the optimal speculation length shrinks as batch size grows."
+  reading: core
+  reading_for: [sys-batching, theory-analysis]
+  reading_note: "Establishes the batch-size interaction and a quantitative model for choosing adaptive speculation length."
+  first_public: "2023-10-28"
+  timeline_label: "Batching × SD"
 
 - title: "Decoding Speculative Decoding"
   primary: sys-batching
   note: "Empirical study of how draft-model choice interacts with throughput."
+  reading: recommended
+  reading_for: [sys-batching, eval-benchmark]
+  reading_note: "Use this empirical study to avoid judging methods by acceptance rate alone; draft cost and throughput matter."
+  first_public: "2024-02-02"
 
 - title: "TriForce: Lossless Acceleration of Long Sequence Generation with Hierarchical Speculative Decoding"
   primary: app-longcontext
   note: "Hierarchical speculation targeting the long-context KV-cache bottleneck."
   landmark: true
+  reading: core
+  reading_note: "The core long-context paper: a small model speculates for a sparse-KV intermediate drafter."
+  first_public: "2024-04-18"
+  timeline_label: "TriForce"
 
 - title: "MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding"
   primary: app-longcontext
   note: "Shows speculation can *increase* throughput at long context and large batch."
+  reading: recommended
+  reading_note: "Read for the counter-intuitive regime where longer context and larger batches make speculation more attractive."
+  first_public: "2024-08-20"
 
 - title: "SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices"
   primary: sys-memory
+  note: "Uses large speculative trees to hide weight-loading and offloading costs on memory-constrained consumer hardware."
+  reading: recommended
+  reading_note: "A systems-oriented read on trading extra parallel candidates for fewer expensive target-model weight loads."
+  first_public: "2024-06-04"
 
 - title: "LLMCad: Fast and Scalable On-device Large Language Model Inference"
   primary: sys-edge
+  note: "A small on-device model generates while a larger model selectively verifies and corrects."
+  reading: recommended
+  reading_note: "Start here for the edge setting, where memory pressure, verification frequency, and quality control meet."
+  first_public: "2023-09-08"
 
 - title: "EdgeLLM: Fast On-Device LLM Inference With Speculative Decoding"
   primary: sys-edge
 
 - title: "Parallel Speculative Decoding with Adaptive Draft Length"
   primary: sys-distributed
+  note: "PEARL overlaps drafting and verification and adapts draft length to reduce pipeline bubbles."
+  reading: recommended
+  reading_note: "Read for asynchronous draft/verify overlap and the control problem created by distributed pipeline imbalance."
+  first_public: "2024-08-20"
 
 - title: "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding"
   primary: survey
   note: "The reference prior survey; also introduces Spec-Bench."
   landmark: true
+  reading: recommended
+  reading_for: [survey, eval-benchmark]
+  reading_note: "Use as the broad map and as the entry point to Spec-Bench before comparing reported speedups."
+  first_public: "2024-01-15"
 
 - title: "Beyond the Speculative Game: A Survey of Speculative Execution in Large Language Models"
   primary: survey
+
+# Application and systems branch entry points. These are intentionally
+# recommendations, not landmarks: the branches are newer and still moving.
+
+- title: "Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting"
+  primary: app-rag
+  note: "Parallel RAG drafts from a distilled specialist are verified by a larger generalist model."
+  reading: recommended
+  reading_note: "The application-level RAG entry point; note that it speculates over answer drafts, not token prefixes."
+  first_public: "2024-07-11"
+
+- title: "Speculative Diffusion Decoding: Accelerating Language Generation through Diffusion"
+  primary: app-diffusion
+  note: "Uses a discrete diffusion model to parallelize the drafting stage as well as verification."
+  reading: recommended
+  reading_note: "Start here for diffusion drafters and for understanding how parallel proposal generation changes the loop."
+  first_public: "2024-08-10"
+
+- title: "Faster Speech-LLaMA Inference with Multi-token Prediction"
+  primary: app-multimodal
+  note: "Adapts multi-token prediction and verification to Speech-LLaMA while preserving word error rate."
+  reading: recommended
+  reading_note: "A concrete speech case study with both threshold-based and verification-based multi-token decoding."
+  first_public: "2024-09-12"
+
+- title: "FastDraft: How to Train Your Draft"
+  primary: app-domain
+  note: "Studies draft-model training choices and their transfer across tasks and domains."
+  reading: recommended
+  reading_for: [app-domain, train-distill]
+  reading_note: "Read for the practical recipe: data, objectives, and generalization matter more than drafter size alone."
+  first_public: "2024-11-17"
+
+- title: "Reward-Guided Speculative Decoding for Efficient LLM Reasoning"
+  primary: app-reasoning
+  note: "A process reward model decides when the target should replace a draft reasoning step."
+  reading: recommended
+  reading_note: "The reasoning entry point; it deliberately trades unbiased sampling for a reward-aware compute-quality policy."
+  first_public: "2025-01-31"
+
+- title: "Speculative Actions: A Lossless Framework for Faster Agentic Systems"
+  primary: app-agents
+  note: "Extends lossless speculation from token generation to tool actions in agentic workflows."
+  reading: recommended
+  reading_note: "Read to see which exactness ideas survive when the speculative unit is an action rather than a token."
+  first_public: "2025-10-06"
+
+- title: "QSpec: Speculative Decoding with Complementary Quantization Schemes"
+  primary: sys-memory
+  note: "Pairs differently quantized draft and target paths to reduce memory traffic while retaining verification."
+  reading: recommended
+  reading_note: "The focused follow-up for understanding how speculative decoding composes with quantization."
+  first_public: "2024-10-15"

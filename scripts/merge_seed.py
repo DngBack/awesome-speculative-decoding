@@ -18,17 +18,42 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+from datetime import date
 
 import yaml
 
 from common import DATA, http_get, norm_title, read_jsonl
 
 FUZZY_THRESHOLD = 0.86
+READING_TIERS = {"core", "recommended"}
 
 
 def load_seed() -> list[dict]:
     with (DATA / "seed.yaml").open(encoding="utf-8") as fh:
-        return yaml.safe_load(fh) or []
+        seeds = yaml.safe_load(fh) or []
+    for seed in seeds:
+        tier = seed.get("reading")
+        if tier is not None and tier not in READING_TIERS:
+            raise ValueError(
+                f"{seed.get('title', '<untitled>')}: reading must be one of "
+                f"{sorted(READING_TIERS)}, got {tier!r}"
+            )
+        if tier == "core" and not seed.get("first_public"):
+            raise ValueError(
+                f"{seed.get('title', '<untitled>')}: core reading requires first_public"
+            )
+        if seed.get("first_public"):
+            try:
+                date.fromisoformat(str(seed["first_public"]))
+            except ValueError as exc:
+                raise ValueError(
+                    f"{seed.get('title', '<untitled>')}: first_public must be YYYY-MM-DD"
+                ) from exc
+        if seed.get("reading_for") is not None and not isinstance(seed["reading_for"], list):
+            raise ValueError(
+                f"{seed.get('title', '<untitled>')}: reading_for must be a list"
+            )
+    return seeds
 
 
 def load_arxiv_fallback() -> dict[str, dict]:
@@ -194,6 +219,17 @@ def to_entry(rec: dict, seed: dict | None) -> dict:
         entry["curated"] = True
         entry["landmark"] = bool(seed.get("landmark"))
         entry["note"] = seed.get("note")
+        # Editorial reading-guide metadata. Unlike ``landmark`` (historical
+        # impact), ``reading`` answers the practical question "what should I
+        # read, and in which branch?". Keep absent fields out of the generated
+        # corpus so hundreds of automated records do not gain empty boilerplate.
+        if seed.get("reading"):
+            entry["reading"] = seed["reading"]
+            entry["reading_for"] = seed.get("reading_for") or [seed["primary"]]
+            entry["reading_note"] = seed.get("reading_note") or seed.get("note")
+            entry["first_public"] = seed.get("first_public")
+            if seed.get("timeline_label"):
+                entry["timeline_label"] = seed["timeline_label"]
         if seed.get("primary"):          # hand assignment overrides the classifier
             entry["primary"] = seed["primary"]
             entry["secondary"] = [c for c in entry["secondary"] if c != seed["primary"]]
@@ -275,9 +311,13 @@ def main() -> None:
         fh.write("# update data/seed.yaml; see README 'Contributing'.\n")
         yaml.safe_dump(papers, fh, allow_unicode=True, sort_keys=False, width=100)
 
+    unresolved_path = DATA / "seed_unresolved.yaml"
     if unresolved:
-        with (DATA / "seed_unresolved.yaml").open("w", encoding="utf-8") as fh:
+        with unresolved_path.open("w", encoding="utf-8") as fh:
             yaml.safe_dump(unresolved, fh, allow_unicode=True, sort_keys=False)
+    elif unresolved_path.exists():
+        # Do not leave a stale resolver queue after every seed has been found.
+        unresolved_path.unlink()
 
     print(f"\nwrote {len(papers)} papers -> {out.relative_to(out.parent.parent)}")
     print(f"  curated={sum(1 for p in papers if p['curated'])}"

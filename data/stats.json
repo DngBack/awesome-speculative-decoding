@@ -1,27 +1,27 @@
 {
   "snapshot": "2026-07-25",
   "snapshot_months": 7,
-  "n_papers": 746,
-  "n_curated": 45,
+  "n_papers": 745,
+  "n_curated": 52,
   "n_landmark": 16,
-  "n_with_arxiv": 579,
+  "n_with_arxiv": 582,
   "year_min": 2018,
   "year_max": 2026,
   "per_year": {
     "2018": 1,
     "2022": 2,
     "2023": 16,
-    "2024": 114,
+    "2024": 113,
     "2025": 244,
     "2026": 369
   },
   "per_branch": {
     "Drafting": 265,
     "Theory & Eval": 34,
-    "Verification": 88,
+    "Verification": 87,
     "Training": 25,
-    "Systems": 223,
-    "Applications": 111
+    "Applications": 112,
+    "Systems": 222
   },
   "per_branch_year": {
     "Drafting": {
@@ -41,7 +41,7 @@
       "2022": 1,
       "2023": 4,
       "2024": 27,
-      "2025": 26,
+      "2025": 25,
       "2026": 30
     },
     "Training": {
@@ -50,49 +50,49 @@
       "2025": 9,
       "2026": 8
     },
+    "Applications": {
+      "2024": 12,
+      "2025": 42,
+      "2026": 58
+    },
     "Systems": {
-      "2024": 18,
+      "2024": 17,
       "2023": 5,
       "2025": 72,
       "2026": 128
-    },
-    "Applications": {
-      "2024": 12,
-      "2025": 41,
-      "2026": 58
     }
   },
   "per_category": {
     "draft-self": 37,
     "survey": 18,
-    "verify-lossless": 35,
+    "verify-lossless": 34,
     "draft-heads": 52,
     "draft-retrieval": 22,
     "train-distill": 19,
     "verify-tree": 36,
     "draft-mtp": 27,
     "verify-multidraft": 5,
-    "sys-batching": 122,
-    "app-longcontext": 10,
+    "app-longcontext": 9,
+    "sys-batching": 121,
     "sys-edge": 36,
     "draft-independent": 120,
     "sys-memory": 42,
     "verify-relaxed": 12,
     "draft-cascade": 7,
+    "app-rag": 2,
     "train-online": 5,
-    "sys-distributed": 13,
-    "theory-optimal": 3,
     "app-reasoning": 40,
     "app-multimodal": 36,
-    "app-agents": 5,
+    "sys-distributed": 13,
+    "app-domain": 3,
+    "theory-optimal": 3,
+    "app-agents": 6,
+    "app-diffusion": 12,
     "eval-benchmark": 8,
     "train-arch": 1,
-    "app-domain": 3,
     "sys-impl": 10,
     "app-moe": 4,
-    "app-diffusion": 12,
-    "theory-analysis": 5,
-    "app-rag": 1
+    "theory-analysis": 5
   },
   "flags": {
     "lossless": 89,

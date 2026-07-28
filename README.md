@@ -4,13 +4,13 @@
 > the draft-then-verify family of methods that accelerates autoregressive generation without
 > (necessarily) changing what the model would have said.
 
-**746 papers** (2018–2026), 45 hand-annotated. The corpus is harvested
+**745 papers** (2018–2026), 52 hand-annotated. The corpus is harvested
 programmatically from OpenAlex, filtered for relevance, and classified against the taxonomy in
 [notes/taxonomy.md](notes/taxonomy.md) — so it is reproducible and re-runnable rather than a
 snapshot of one person's reading. This list is the companion artifact to a survey paper;
 the LaTeX source lives in [paper/](paper/).
 
-⭐ marks a landmark paper — a good place to start.
+⭐ **Start here** · ⭐⭐ **Must read** · ⭐⭐⭐ **Add-on** · ◆ historical landmark
 
 ---
 
@@ -29,9 +29,10 @@ a real batched serving system.
 
 ## Contents
 
+- [Reading Guide & Timeline](#reading-guide--timeline)
 - [Foundations & Surveys](#foundations--surveys)
   - [Surveys & Position Papers](#surveys--position-papers) (18)
-  - [Lossless Acceptance](#lossless-acceptance) (35)
+  - [Lossless Acceptance](#lossless-acceptance) (34)
 - [Drafting: Where Proposals Come From](#drafting-where-proposals-come-from)
   - [Independent Draft Models](#independent-draft-models) (120)
   - [Self-Drafting](#self-drafting) (37)
@@ -48,17 +49,17 @@ a real batched serving system.
   - [Online & Test-Time Adaptation](#online--test-time-adaptation) (5)
   - [Drafter Architecture](#drafter-architecture) (1)
 - [Systems, Serving & Hardware](#systems-serving--hardware)
-  - [Batching, Scheduling & Throughput](#batching-scheduling--throughput) (122)
+  - [Batching, Scheduling & Throughput](#batching-scheduling--throughput) (121)
   - [Distributed & Pipelined Serving](#distributed--pipelined-serving) (13)
   - [KV Cache, Offloading & Quantization](#kv-cache-offloading--quantization) (42)
   - [On-Device & Edge](#on-device--edge) (36)
   - [Production Implementations](#production-implementations) (10)
 - [Applications & Modalities](#applications--modalities)
-  - [Long Context](#long-context) (10)
+  - [Long Context](#long-context) (9)
   - [Multimodal, Speech & Video](#multimodal-speech--video) (36)
   - [Reasoning & Test-Time Compute](#reasoning--test-time-compute) (40)
-  - [Agents, Tool Use & Structured Output](#agents-tool-use--structured-output) (5)
-  - [Retrieval-Augmented Generation](#retrieval-augmented-generation) (1)
+  - [Agents, Tool Use & Structured Output](#agents-tool-use--structured-output) (6)
+  - [Retrieval-Augmented Generation](#retrieval-augmented-generation) (2)
   - [Diffusion & Non-Autoregressive Models](#diffusion--non-autoregressive-models) (12)
   - [Mixture-of-Experts Targets](#mixture-of-experts-targets) (4)
   - [Domain-Specific Applications](#domain-specific-applications) (3)
@@ -71,14 +72,28 @@ a real batched serving system.
 
 ---
 
+## Reading Guide & Timeline
+
+Follow the must-read line from left to right, then use the short picks inside each category.
+
+**⭐⭐ Must-read timeline, by first public appearance:**
+
+**2018-11** [Blockwise](https://arxiv.org/abs/1811.03115) → **2022-03** [SpecDec](https://arxiv.org/abs/2203.16487) → **2022-11** [Exact SD](https://arxiv.org/abs/2211.17192) → **2023-05** [SpecInfer](https://arxiv.org/abs/2305.09781) → **2023-09** [Draft & Verify](https://arxiv.org/abs/2309.08168) → **2023-10** [DistillSpec](https://arxiv.org/abs/2310.08461) → **2023-10** [Batching × SD](https://arxiv.org/abs/2310.18813) → **2023-11** [REST](https://arxiv.org/abs/2311.08252) → **2024-01** [Medusa](https://arxiv.org/abs/2401.10774) → **2024-01** [EAGLE](https://arxiv.org/abs/2401.15077) → **2024-04** [TriForce](https://arxiv.org/abs/2404.11912) → **2024-04** [MTP](https://arxiv.org/abs/2404.19737)
+
+---
+
 ## Foundations & Surveys
 
 ### Surveys & Position Papers
 
 *Prior overviews of the field.*
 
-- ⭐ [Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding](https://arxiv.org/abs/2401.07851) — *2024 · arXiv*
-  <br/>The reference prior survey; also introduces Spec-Bench.
+> **Reading picks**
+>
+> - ⭐ [Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding](https://arxiv.org/abs/2401.07851)
+
+**More papers in this category**
+
 - [Beyond the Speculative Game: A Survey of Speculative Execution in Large Language Models](https://arxiv.org/abs/2404.14897) — *2024 · arXiv*
 - [Efficient Inference for Edge Large Language Models: A Survey](https://doi.org/10.26599/tst.2025.9010166) — *2025 · Tsinghua Science & Technology*
 - [Collaborative Inference and Learning between Edge SLMs and Cloud LLMs: A Survey of Algorithms, Execution, and Open Challenges](https://arxiv.org/abs/2507.16731) — *2025 · arXiv* `adaptive`
@@ -101,10 +116,13 @@ a real batched serving system.
 
 *The rejection-sampling rule that makes speculation exact, and its analyses.*
 
-- ⭐ [Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192) — *2022 · arXiv*
-  <br/>Founding paper. Introduces speculative decoding and the modified rejection-sampling rule that provably preserves the target distribution.
-- ⭐ [Accelerating Large Language Model Decoding with Speculative Sampling](https://arxiv.org/abs/2302.01318) — *2023 · arXiv*
-  <br/>Concurrent founding paper; scales speculative sampling to Chinchilla.
+> **Reading picks**
+>
+> - ⭐⭐ [Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192)
+> - ⭐⭐⭐ [Accelerating Large Language Model Decoding with Speculative Sampling](https://arxiv.org/abs/2302.01318)
+
+**More papers in this category**
+
 - [Speculative Decoding via Early-exiting for Faster LLM Inference with Thompson Sampling Control Mechanism](https://arxiv.org/abs/2406.03853) — *2024 · arXiv* `lossless`
 - [BiTA: Bi-directional tuning for lossless acceleration in large language models](https://arxiv.org/abs/2401.12522) — *2024 · Expert Systems with Applications* `lossless` `tree`
 - [Efficient Inference for Large Language Model-based Generative Recommendation](https://arxiv.org/abs/2410.05165) — *2024 · arXiv* `lossless`
@@ -131,7 +149,6 @@ a real batched serving system.
 - [ParallelVLM: Lossless Video-LLM Acceleration with Visual Alignment Aware Parallel Speculative Decoding](https://arxiv.org/abs/2603.19610) — *2026 · arXiv* `lossless` `training-free`
 - [READER: Retrieval-Assisted Drafter for Efficient LLM Inference](https://arxiv.org/abs/2508.09072) — *2025 · arXiv* `lossless`
 - [Sparse-to-Dense: A Free Lunch for Lossless Acceleration of Video Understanding in LLMs](https://arxiv.org/abs/2505.19155) — *2025 · arXiv* `lossless` `training-free`
-- [Speculative Actions: A Lossless Framework for Faster Agentic Systems](https://arxiv.org/abs/2510.04371) — *2025 · arXiv* `lossless`
 - [TAPS: Target-Aware Prefix Tree Selection for Diffusion-Drafted Speculative Decoding](https://arxiv.org/abs/2606.00487) — *2026 · arXiv* `lossless` `tree`
 - [TS-DP: Reinforcement Speculative Decoding For Temporal Adaptive Diffusion Policy Acceleration](https://arxiv.org/abs/2512.15773) — *2025 · arXiv* `lossless` `adaptive`
 - [TokenSwift: Lossless Acceleration of Ultra Long Sequence Generation](https://arxiv.org/abs/2502.18890) — *2025 · arXiv* `lossless` `adaptive`
@@ -145,8 +162,12 @@ a real batched serving system.
 
 *A separate smaller model proposes; the classic two-model setup.*
 
-- [Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation](https://arxiv.org/abs/2203.16487) — *2022 · arXiv*
-  <br/>Early seq2seq formulation of draft-then-verify.
+> **Reading picks**
+>
+> - ⭐⭐ [Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation](https://arxiv.org/abs/2203.16487)
+
+**More papers in this category**
+
 - [Distributed Adaptive Speculative Decoding: Accelerating Large Language Model Inference With Context-Aware Draft Selection](https://doi.org/10.1109/isdfs69419.2026.11459120) — *2026* `adaptive`
 - [SW-SpeedDLM: Sliding Window Speculative Decoding for Diffusion Language Models Under Long Context Constraints](https://doi.org/10.3390/math14122137) — *2026 · Mathematics*
 - [FlexSpec: Frozen Drafts Meet Evolving Targets in Edge-Cloud Collaborative LLM Speculative Decoding](https://arxiv.org/abs/2601.00644) — *2026 · IEEE Transactions on Mobile Computing* `adaptive`
@@ -186,18 +207,21 @@ a real batched serving system.
 - [Context-Aware Assistant Selection for Improved Inference Acceleration with Large Language Models](https://arxiv.org/abs/2408.08470) — *2024 · arXiv*
 - [Cross-Family Speculative Decoding for Polish Language Models on Apple~Silicon: An Empirical Evaluation of Bielik~11B with UAG-Extended MLX-LM](https://arxiv.org/abs/2604.16368) — *2026 · arXiv*
 - [Cross-Family Speculative Prefill: Training-Free Long-Context Compression with Small Draft Models](https://arxiv.org/abs/2603.02631) — *2026 · arXiv* `training-free`
-- *… and 80 more in [`data/papers.yaml`](data/papers.yaml) under `primary: draft-independent`.*
+- [DART: Diffusion-Inspired Speculative Decoding for Fast LLM Inference](https://arxiv.org/abs/2601.19278) — *2026 · Open MIND* `lossless`
+- *… and 79 more in [`data/papers.yaml`](data/papers.yaml) under `primary: draft-independent`.*
 
 ### Self-Drafting
 
 *The target model drafts for itself via early exit, layer skipping, or Jacobi iteration.*
 
-- ⭐ [Draft& Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding](https://arxiv.org/abs/2309.08168) — *2023 · arXiv* `lossless` `training-free`
-  <br/>The target model drafts for itself by skipping a selected subset of its own layers.
-- ⭐ [Break the Sequential Dependency of LLM Inference Using Lookahead Decoding](https://arxiv.org/abs/2402.02057) — *2024 · arXiv*
-  <br/>Jacobi-style parallel n-gram generation and verification; no draft model.
-- [LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding](https://arxiv.org/abs/2404.16710) — *2024 · arXiv*
-  <br/>Layer-dropout training makes early exits accurate enough to draft, sharing one KV cache.
+> **Reading picks**
+>
+> - ⭐⭐ [Draft& Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding](https://arxiv.org/abs/2309.08168)
+> - ⭐⭐⭐ [Break the Sequential Dependency of LLM Inference Using Lookahead Decoding](https://arxiv.org/abs/2402.02057)
+> - ⭐⭐⭐ [LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding](https://arxiv.org/abs/2404.16710)
+
+**More papers in this category**
+
 - [CLLMs: Consistency Large Language Models](https://arxiv.org/abs/2403.00835) — *2024 · arXiv*
 - [Kangaroo: Lossless Self-Speculative Decoding via Double Early Exiting](https://arxiv.org/abs/2404.18911) — *2024 · arXiv* `lossless`
 - [SWIFT: On-the-Fly Self-Speculative Decoding for LLM Inference Acceleration](https://arxiv.org/abs/2410.06916) — *2024 · arXiv* `training-free` `adaptive`
@@ -237,14 +261,16 @@ a real batched serving system.
 
 *Lightweight heads on the target's hidden states (Medusa, EAGLE, and descendants).*
 
-- ⭐ [Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads](https://arxiv.org/abs/2401.10774) — *2024 · arXiv* `lossless` `tree`
-  <br/>Extra decoding heads on the target model plus typical acceptance; no separate draft model.
-- ⭐ [EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty](https://arxiv.org/abs/2401.15077) — *2024 · arXiv*
-  <br/>Autoregress in feature space rather than token space; large gain in acceptance length.
+> **Reading picks**
+>
+> - ⭐⭐ [Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads](https://arxiv.org/abs/2401.10774)
+> - ⭐⭐ [EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty](https://arxiv.org/abs/2401.15077)
+> - ⭐⭐⭐ [EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test](https://arxiv.org/abs/2503.01840)
+
+**More papers in this category**
+
 - [Falcon: Faster and Parallel Inference of Large Language Models Through Enhanced Semi-Autoregressive Drafting and Custom-Designed Decoding Tree](https://arxiv.org/abs/2412.12639) — *2024 · Proceedings of the AAAI Conference on A...* `lossless`
 - [Hydra: Sequentially-Dependent Draft Heads for Medusa Decoding](https://arxiv.org/abs/2402.05109) — *2024 · arXiv*
-- **EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test** — *2025*
-  <br/>Removes the feature-prediction constraint and fuses multi-layer features; scales with training data.
 - [Recurrent Drafter for Fast Speculative Decoding in Large Language Models](https://arxiv.org/abs/2403.09919) — *2024 · arXiv* `tree` `adaptive`
 - [ResDecode: Accelerating Large Language Models Inference via Residual Decoding Heads](https://doi.org/10.26599/bdma.2024.9020074) — *2025 · Big Data Mining and Analytics*
 - [AdaSpec: Adaptive Multilingual Speculative Decoding with Self-Synthesized Language-Aware Training and Vocabulary Simplification](https://doi.org/10.1609/aaai.v40i36.40307) — *2026 · Proceedings of the AAAI Conference on A...* `adaptive`
@@ -280,17 +306,23 @@ a real batched serving system.
 - [PARD: Accelerating LLM Inference with Low-Cost PARallel Draft Model Adaptation](https://arxiv.org/abs/2504.18583) — *2025 · arXiv*
 - [PLD+: Accelerating LLM Inference by Leveraging Language Model Artifacts](https://arxiv.org/abs/2412.01447) — *2024 · arXiv*
 - [Pair-In, Pair-Out: Latent Multi-Token Prediction for Efficient LLMs](https://arxiv.org/abs/2605.27255) — *2026 · arXiv*
-- *… and 12 more in [`data/papers.yaml`](data/papers.yaml) under `primary: draft-heads`.*
+- [SlimSpec: Low-Rank Draft LM-Head for Accelerated Speculative Decoding](https://arxiv.org/abs/2605.10453) — *2026 · arXiv* `adaptive`
+- [SpecBlock: Block-Iterative Speculative Decoding with Dynamic Tree Drafting](https://arxiv.org/abs/2605.07243) — *2026 · arXiv* `tree` `adaptive`
+- [SpecLA: Efficient Speculative Decoding for Linear-Attention Models](https://arxiv.org/abs/2607.16673) — *2026 · arXiv*
+- *… and 9 more in [`data/papers.yaml`](data/papers.yaml) under `primary: draft-heads`.*
 
 ### Retrieval, N-gram & Model-Free
 
 *Proposals copied from the prompt or a datastore; no draft forward pass at all.*
 
-- ⭐ [REST: Retrieval-Based Speculative Decoding](https://arxiv.org/abs/2311.08252) — *2023 · arXiv* `training-free`
-  <br/>Drafts retrieved from a datastore instead of generated; fully training-free.
+> **Reading picks**
+>
+> - ⭐⭐ [REST: Retrieval-Based Speculative Decoding](https://arxiv.org/abs/2311.08252)
+> - ⭐⭐⭐ [Inference with Reference: Lossless Acceleration of Large Language Models](https://arxiv.org/abs/2304.04487)
+
+**More papers in this category**
+
 - [Ouroboros: Generating Longer Drafts Phrase by Phrase for Faster Speculative Decoding](https://arxiv.org/abs/2402.13720) — *2024 · arXiv* `training-free`
-- **Inference with Reference: Lossless Acceleration of Large Language Models** — *2023*
-  <br/>LLMA: copy spans from the prompt/context when output overlaps the input.
 - [SAM Decoding: Speculative Decoding via Suffix Automaton](https://arxiv.org/abs/2411.10666) — *2024 · arXiv* `lossless` `adaptive`
 - [Turning Trash into Treasure: Accelerating Inference of Large Language Models with Token Recycling](https://arxiv.org/abs/2408.08696) — *2024 · arXiv* `lossless` `training-free` `tree`
 - [Efficiency Unleashed: Inference Acceleration for LLM-based Recommender Systems with Speculative Decoding](https://arxiv.org/abs/2408.05676) — *2024 · arXiv* `lossless`
@@ -315,12 +347,14 @@ a real batched serving system.
 
 *Pretraining the model to emit several tokens per step.*
 
-- ⭐ [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737) — *2024 · arXiv*
-  <br/>Multi-token prediction as a pretraining objective; the model becomes its own drafter.
-- ⭐ **Blockwise Parallel Decoding for Deep Autoregressive Models** — *2018 · Advances in Neural Information Processi...*
-  <br/>The 2018 precursor: extra output heads predict several tokens, verified in one pass.
-- [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) — *2024 · arXiv*
-  <br/>Ships an MTP module in a frontier production model, used directly for speculative decoding at serving time.
+> **Reading picks**
+>
+> - ⭐⭐ [Blockwise Parallel Decoding for Deep Autoregressive Models](https://arxiv.org/abs/1811.03115)
+> - ⭐⭐ [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737)
+> - ⭐⭐⭐ [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437)
+
+**More papers in this category**
+
 - [Accelerating Codec-based Speech Synthesis with Multi-Token Prediction and Speculative Decoding](https://arxiv.org/abs/2410.13839) — *2024 · arXiv*
 - [MiMo-V2-Flash Technical Report](https://arxiv.org/abs/2601.02780) — *2026 · arXiv*
 - [AI Model Spotlight: ** NVIDIA Nemotron 3 Super](https://myweirdprompts.com/episode/nvidia-nemotron-3-super) — *2026 · Open MIND* `adaptive`
@@ -350,7 +384,12 @@ a real batched serving system.
 
 *Three or more tiers; drafters that themselves speculate.*
 
-- [Accelerating LLM Inference with Staged Speculative Decoding](https://arxiv.org/abs/2308.04623) — *2023 · arXiv*
+> **Reading picks**
+>
+> - ⭐ [Accelerating LLM Inference with Staged Speculative Decoding](https://arxiv.org/abs/2308.04623)
+
+**More papers in this category**
+
 - [Cascade Speculative Drafting for Even Faster LLM Inference](https://arxiv.org/abs/2312.11462) — *2023 · arXiv*
 - [CASCADE: Context-Aware Relaxation for Speculative Image Decoding](https://arxiv.org/abs/2605.07230) — *2026 · arXiv* `tree`
 - [D^2SD: Accelerating Speculative Decoding with Dual Diffusion Draft Models](https://arxiv.org/abs/2606.04446) — *2026 · arXiv*
@@ -364,12 +403,14 @@ a real batched serving system.
 
 *Verify many branches at once under a tree attention mask.*
 
-- ⭐ [SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification](https://arxiv.org/abs/2305.09781) — *2023 · arXiv* `tree`
-  <br/>Introduces token-tree verification with a block-causal tree attention mask.
-- ⭐ [Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding](https://arxiv.org/abs/2402.12374) — *2024 · arXiv* `tree` `adaptive`
-  <br/>Treats tree topology as an optimisation problem solved against a hardware cost model.
-- [EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees](https://arxiv.org/abs/2406.16858) — *2024 · arXiv* `lossless` `tree` `adaptive`
-  <br/>Context-dependent dynamic draft trees using drafter confidence.
+> **Reading picks**
+>
+> - ⭐⭐ [SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative Inference and Verification](https://arxiv.org/abs/2305.09781)
+> - ⭐⭐⭐ [Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding](https://arxiv.org/abs/2402.12374)
+> - ⭐⭐⭐ [EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees](https://arxiv.org/abs/2406.16858)
+
+**More papers in this category**
+
 - [SpecInfer: Accelerating Large Language Model Serving with Tree-based Speculative Inference and Verification](https://doi.org/10.1145/3620666.3651335) — *2024* `tree`
 - [OPT-Tree: Speculative Decoding with Adaptive Draft Tree Structure](https://arxiv.org/abs/2406.17276) — *2024 · Transactions of the Association for Com...* `lossless` `tree` `adaptive`
 - [Dynamic-Width Speculative Beam Decoding for LLM Inference](https://doi.org/10.1609/aaai.v39i23.34690) — *2025 · Proceedings of the AAAI Conference on A...* `tree` `adaptive`
@@ -408,8 +449,12 @@ a real batched serving system.
 
 *Trading exact distribution preservation for more accepted tokens.*
 
-- [Speculative Decoding with Big Little Decoder](https://arxiv.org/abs/2302.07863) — *2023 · arXiv* `training-free`
-  <br/>Fallback/rollback policy between a small and a large model; trades exactness for latency.
+> **Reading picks**
+>
+> - ⭐ [Speculative Decoding with Big Little Decoder](https://arxiv.org/abs/2302.07863)
+
+**More papers in this category**
+
 - [Fast and High-Quality Auto-Regressive Speech Synthesis via Speculative Decoding](https://arxiv.org/abs/2410.21951) — *2024 · arXiv*
 - [LANTERN++: Enhancing Relaxed Speculative Decoding with Static Tree Drafting for Visual Auto-regressive Models](https://arxiv.org/abs/2502.06352) — *2025 · arXiv* `adaptive`
 - [AutoJudge: Judge Decoding Without Manual Annotation](https://arxiv.org/abs/2504.20039) — *2025 · arXiv*
@@ -426,8 +471,12 @@ a real batched serving system.
 
 *Several proposals per step; the optimal rule is an optimal-transport problem.*
 
-- ⭐ [SpecTr: Fast Speculative Decoding via Optimal Transport](https://arxiv.org/abs/2310.15141) — *2023 · arXiv*
-  <br/>Casts multi-draft acceptance as optimal transport, giving a principled optimal rule.
+> **Reading picks**
+>
+> - ⭐ [SpecTr: Fast Speculative Decoding via Optimal Transport](https://arxiv.org/abs/2310.15141)
+
+**More papers in this category**
+
 - [Multi-candidate Speculative Decoding](https://arxiv.org/abs/2401.06706) — *2024 · Lecture notes in computer science*
 - [Action Deviation-Aware Inference for Low-Latency Wireless Robots](https://arxiv.org/abs/2510.02851) — *2025 · arXiv*
 - [SpecHub: Provable Acceleration to Multi-Draft Speculative Decoding](https://arxiv.org/abs/2411.05289) — *2024 · arXiv*
@@ -439,8 +488,13 @@ a real batched serving system.
 
 *Acceptance rate is an alignment metric, so distil the drafter toward the target.*
 
-- ⭐ [DistillSpec: Improving Speculative Decoding via Knowledge Distillation](https://arxiv.org/abs/2310.08461) — *2023 · arXiv*
-  <br/>Aligns drafter to target by distillation; acceptance rate is an alignment metric.
+> **Reading picks**
+>
+> - ⭐⭐ [DistillSpec: Improving Speculative Decoding via Knowledge Distillation](https://arxiv.org/abs/2310.08461)
+> - ⭐⭐⭐ [FastDraft: How to Train Your Draft](https://arxiv.org/abs/2411.11055)
+
+**More papers in this category**
+
 - [The Mamba in the Llama: Distilling and Accelerating Hybrid Models](https://arxiv.org/abs/2408.15237) — *2024 · arXiv*
 - [LoRAExit: Empowering Dynamic Modulation of LLMs in Resource-limited Settings using Low-rank Adapters](https://doi.org/10.18653/v1/2024.findings-emnlp.539) — *2024* `adaptive`
 - [Seedream 4.0: Toward Next-generation Multimodal Image Generation](https://arxiv.org/abs/2509.20427) — *2025 · arXiv*
@@ -464,8 +518,12 @@ a real batched serving system.
 
 *Adapt the drafter to the live query distribution.*
 
-- [Online Speculative Decoding](https://arxiv.org/abs/2310.07177) — *2023 · arXiv*
-  <br/>Continuously retrains the drafter on the live query distribution using spare serving capacity.
+> **Reading picks**
+>
+> - ⭐ [Online Speculative Decoding](https://arxiv.org/abs/2310.07177)
+
+**More papers in this category**
+
 - [BanditSpec: Adaptive Speculative Decoding via Bandit Algorithms](https://arxiv.org/abs/2505.15141) — *2025 · arXiv* `training-free` `adaptive`
 - [CAS-Spec: Cascade Adaptive Self-Speculative Decoding for On-the-Fly Lossless Inference Acceleration of LLMs](https://arxiv.org/abs/2510.26843) — *2025 · arXiv* `lossless` `tree` `adaptive`
 - [Draft, Verify, and Improve: Toward Training-Aware Speculative Decoding](https://arxiv.org/abs/2510.05421) — *2025 · arXiv* `lossless`
@@ -475,6 +533,12 @@ a real batched serving system.
 
 *Capacity, latency, and design-space choices.*
 
+> **Reading picks**
+>
+> - ⭐ [EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test](https://arxiv.org/abs/2503.01840)
+
+**More papers in this category**
+
 - [Adaptive Tree-of-Thoughts with Eagle3-Accelerated GPT-120B: A Resilient Inference Architecture for Competition Mathematical Reasoning](https://doi.org/10.5281/zenodo.19699458) — *2026 · Zenodo (CERN European Organization for ...* `adaptive`
 
 ## Systems, Serving & Hardware
@@ -483,12 +547,14 @@ a real batched serving system.
 
 *Speculation spends FLOPs to buy latency; the trade inverts at large batch.*
 
-- ⭐ **Optimizing Speculative Decoding for Serving Large Language Models Using Goodput** — *2024*
-  <br/>SmartSpec: chooses speculation length per request from a goodput model.
-- [Decoding Speculative Decoding](https://arxiv.org/abs/2402.01528) — *2024 · arXiv*
-  <br/>Empirical study of how draft-model choice interacts with throughput.
-- [The Synergy of Speculative Decoding and Batching in Serving Large Language Models](https://arxiv.org/abs/2310.18813) — *2023 · arXiv* `adaptive`
-  <br/>Shows the optimal speculation length shrinks as batch size grows.
+> **Reading picks**
+>
+> - ⭐⭐ [The Synergy of Speculative Decoding and Batching in Serving Large Language Models](https://arxiv.org/abs/2310.18813)
+> - ⭐⭐⭐ [Decoding Speculative Decoding](https://arxiv.org/abs/2402.01528)
+> - ⭐⭐⭐ [TurboSpec: Closed-loop Speculation Control System for Optimizing LLM Serving Goodput](https://arxiv.org/abs/2406.14066)
+
+**More papers in this category**
+
 - [PAPI: Exploiting Dynamic Parallelism in Large Language Model Decoding with a Processing-In-Memory-Enabled Computing System](https://doi.org/10.1145/3676641.3716009) — *2025* `adaptive`
 - [PipeInfer: Accelerating LLM Inference using Asynchronous Pipelined Speculation](https://arxiv.org/abs/2024.00046) — *2024 · arXiv*
 - [SLED: A Speculative LLM Decoding Framework for Efficient Edge Serving](https://arxiv.org/abs/2506.09397) — *2025 · arXiv*
@@ -526,13 +592,21 @@ a real batched serving system.
 - [Counting What You Have Not Yet Said](https://doi.org/10.5281/zenodo.20672258) — *2026 · Zenodo (CERN European Organization for ...* `adaptive`
 - [DSD: A Distributed Speculative Decoding Solution for Edge-Cloud Agile Large Model Serving](https://arxiv.org/abs/2511.21669) — *2025 · arXiv* `adaptive`
 - [DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation](https://arxiv.org/abs/2607.05147) — *2026 · arXiv* `adaptive`
-- *… and 82 more in [`data/papers.yaml`](data/papers.yaml) under `primary: sys-batching`.*
+- [DeltaCert: Calibrated Divergence Certification for LLM Serving Systems](https://doi.org/10.5281/zenodo.21479357) — *2026 · Zenodo (CERN European Organization for ...*
+- [DiP-SD: Distributed Pipelined Speculative Decoding for Efficient LLM Inference at the Edge](https://arxiv.org/abs/2604.20919) — *2026 · arXiv*
+- [Distilling Large Language Models for Network Active Queue Management](https://arxiv.org/abs/2501.16734) — *2025 · arXiv* `adaptive`
+- *… and 78 more in [`data/papers.yaml`](data/papers.yaml) under `primary: sys-batching`.*
 
 ### Distributed & Pipelined Serving
 
 *Overlapping draft and verify across devices.*
 
-- [PEARL: Parallel Speculative Decoding with Adaptive Draft Length](https://arxiv.org/abs/2408.11850) — *2024 · arXiv* `adaptive`
+> **Reading picks**
+>
+> - ⭐ [PEARL: Parallel Speculative Decoding with Adaptive Draft Length](https://arxiv.org/abs/2408.11850)
+
+**More papers in this category**
+
 - [Demystifying AI Platform Design for Distributed Inference of Next-Generation LLM models](https://arxiv.org/abs/2406.01698) — *2024 · arXiv*
 - [Compression with distributional and sequential constraints](https://hdl.handle.net/10044/1/127068) — *2025 · Open MIND*
 - [DSSD: Efficient Edge-Device LLM Deployment and Collaborative Inference via Distributed Split Speculative Decoding](https://arxiv.org/abs/2507.12000) — *2025 · arXiv*
@@ -550,8 +624,13 @@ a real batched serving system.
 
 *How speculation composes with the other memory optimisations.*
 
-- [SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices](https://arxiv.org/abs/2406.02532) — *2024 · arXiv*
-- [QSpec: Speculative Decoding with Complementary Quantization Schemes](https://arxiv.org/abs/2410.11305) — *2024 · Open MIND* `training-free`
+> **Reading picks**
+>
+> - ⭐ [SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices](https://arxiv.org/abs/2406.02532)
+> - ⭐⭐⭐ [QSpec: Speculative Decoding with Complementary Quantization Schemes](https://arxiv.org/abs/2410.11305)
+
+**More papers in this category**
+
 - [Disaggregated Speculative Decoding for Carbon-Efficient LLM Serving](https://doi.org/10.1109/lca.2025.3630094) — *2025 · IEEE Computer Architecture Letters*
 - [AutoChemSchematic AI: Agentic Physics-Aware Automation for Chemical Manufacturing Scale-Up](https://arxiv.org/abs/2505.24584) — *2025 · arXiv*
 - [31.1 A 14.08-to-135.69Token/s ReRAM-on-Logic Stacked Outlier-Free Large-Language-Model Accelerator with Block-Clustered Weight-Compression and Adaptive Parallel-Speculative-Decoding](https://arxiv.org/abs/2605.09375) — *2026 · arXiv* `adaptive`
@@ -590,14 +669,20 @@ a real batched serving system.
 - [Streaming-dLLM: Accelerating Diffusion LLMs via Suffix Pruning and Dynamic Decoding](https://arxiv.org/abs/2601.17917) — *2026 · Open MIND* `training-free` `adaptive`
 - [Systematic Evaluation of Evaluation Protocol Factors Explaining Divergent Qwen2.5 Performance on the Ruler Benchmark](https://doi.org/10.5281/zenodo.20636375) — *2026 · Zenodo (CERN European Organization for ...* `adaptive`
 - [The Speed of Thought: Inside the New Era of Inference](https://doi.org/10.5281/zenodo.19183785) — *2026 · Zenodo (CERN European Organization for ...*
-- *… and 2 more in [`data/papers.yaml`](data/papers.yaml) under `primary: sys-memory`.*
+- [Vegas: Self-Speculative Decoding with Verification-Guided Sparse Attention](https://arxiv.org/abs/2602.07223) — *2026 · Open MIND* `lossless`
+- [Whisper-Flash: Continuous Manifold Decoding and the Branching Ceiling in Speculative ASR](https://doi.org/10.5281/zenodo.21323156) — *2026 · Zenodo (CERN European Organization for ...* `adaptive`
 
 ### On-Device & Edge
 
 *Where the memory-bound argument is strongest.*
 
+> **Reading picks**
+>
+> - ⭐ [LLMCad: Fast and Scalable On-device Large Language Model Inference](https://arxiv.org/abs/2309.04255)
+
+**More papers in this category**
+
 - [EdgeLLM: Fast On-Device LLM Inference With Speculative Decoding](https://doi.org/10.1109/tmc.2024.3513457) — *2024 · IEEE Transactions on Mobile Computing* `tree` `adaptive`
-- [LLMCad: Fast and Scalable On-device Large Language Model Inference](https://arxiv.org/abs/2309.04255) — *2023 · arXiv* `tree`
 - [Communication-Efficient Collaborative LLM Inference via Distributed Speculative Decoding](https://doi.org/10.1109/wcsp68525.2025.1010651) — *2025*
 - [MatFormer: Nested Transformer for Elastic Inference](https://arxiv.org/abs/2310.07707) — *2023 · arXiv* `adaptive`
 - [Edge-side NPU inference optimization: Adaptation research of multimodal large models on qualcomm platforms](https://doi.org/10.1177/1088467x251342172) — *2025 · Intelligent Data Analysis*
@@ -637,6 +722,12 @@ a real batched serving system.
 
 *vLLM, TensorRT-LLM, SGLang, llama.cpp, and friends.*
 
+> **Implementation-first reading**
+>
+> This branch changes faster than papers can track it. Start with the current vLLM, TensorRT-LLM, SGLang, llama.cpp, or Hugging Face documentation for your stack, then use the papers below for implementation case studies.
+
+**More papers in this category**
+
 - [Breaking the Reward Barrier: Accelerating Tree-of-Thought Reasoning via Speculative Exploration](https://arxiv.org/abs/2605.10195) — *2026 · arXiv* `tree` `adaptive`
 - [Dynamic K Mechanism for Accelerating Speculative Decoding in vLLM](https://doi.org/10.1109/icecai66283.2025.11170671) — *2025* `adaptive`
 - [Fast-dDrive: Efficient Block-Diffusion VLM for Autonomous Driving](https://arxiv.org/abs/2605.23163) — *2026 · arXiv*
@@ -654,11 +745,13 @@ a real batched serving system.
 
 *Where speculation becomes attractive again at large batch.*
 
-- ⭐ [TriForce: Lossless Acceleration of Long Sequence Generation with Hierarchical Speculative Decoding](https://arxiv.org/abs/2404.11912) — *2024 · arXiv* `lossless` `adaptive`
-  <br/>Hierarchical speculation targeting the long-context KV-cache bottleneck.
-- [MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding](https://arxiv.org/abs/2408.11049) — *2024 · arXiv*
-  <br/>Shows speculation can *increase* throughput at long context and large batch.
-- [Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting](https://arxiv.org/abs/2407.08223) — *2024 · arXiv*
+> **Reading picks**
+>
+> - ⭐⭐ [TriForce: Lossless Acceleration of Long Sequence Generation with Hierarchical Speculative Decoding](https://arxiv.org/abs/2404.11912)
+> - ⭐⭐⭐ [MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding](https://arxiv.org/abs/2408.11049)
+
+**More papers in this category**
+
 - [Accelerate Speculative Decoding with Sparse Computation in Verification](https://arxiv.org/abs/2512.21911) — *2025 · arXiv*
 - [BudgetDraft: Acceptance-Aware Multi-View Training for Sparse-KV Speculative Decoding](https://arxiv.org/abs/2606.00144) — *2026 · arXiv*
 - [KVBuffer: IO-aware Serving for Linear Attention](https://arxiv.org/abs/2605.19049) — *2026 · arXiv*
@@ -669,7 +762,12 @@ a real batched serving system.
 
 ### Multimodal, Speech & Video
 
-- [Faster Speech-LLaMA Inference with Multi-token Prediction](https://arxiv.org/abs/2409.08148) — *2024 · arXiv*
+> **Reading picks**
+>
+> - ⭐ [Faster Speech-LLaMA Inference with Multi-token Prediction](https://arxiv.org/abs/2409.08148)
+
+**More papers in this category**
+
 - [<i>SEC</i> : Enabling MLLMs for Low-Latency IoT Video Analysis via Semantic-Aware Edge–Cloud Collaboration](https://doi.org/10.1109/jiot.2026.3669144) — *2026 · IEEE Internet of Things Journal* `tree` `adaptive`
 - [Adaptive Two-Layer Inspection Framework for Mitigating Security Risks in Large-Scale Vertical Domain Language Models](https://doi.org/10.1109/ispce-asia69076.2025.11312923) — *2025* `adaptive`
 - [Algorithms and Systems for Efficient Inference in Generative AI](https://doi.org/10.48448/2fjv-1r53) — *2026 · Underline Science Inc.*
@@ -708,7 +806,12 @@ a real batched serving system.
 
 ### Reasoning & Test-Time Compute
 
-- [Reward-Guided Speculative Decoding for Efficient LLM Reasoning](https://arxiv.org/abs/2501.19324) — *2025 · UvA-DARE (University of Amsterdam)*
+> **Reading picks**
+>
+> - ⭐ [Reward-Guided Speculative Decoding for Efficient LLM Reasoning](https://arxiv.org/abs/2501.19324)
+
+**More papers in this category**
+
 - [SAIL: Redesigning Collaborative Language Inference with a Single Server-to-Mobile Handoff](https://doi.org/10.1145/3745756.3809224) — *2026* `adaptive`
 - [$\texttt{SPECS}$: Faster Test-Time Scaling through Speculative Drafts](https://arxiv.org/abs/2506.15733) — *2025 · arXiv*
 - [ATTS: Asynchronous Test-Time Scaling via Conformal Prediction](https://arxiv.org/abs/2509.15148) — *2025 · arXiv* `adaptive`
@@ -751,6 +854,12 @@ a real batched serving system.
 
 ### Agents, Tool Use & Structured Output
 
+> **Reading picks**
+>
+> - ⭐ [Speculative Actions: A Lossless Framework for Faster Agentic Systems](https://arxiv.org/abs/2510.04371)
+
+**More papers in this category**
+
 - [ARC: Decode-Time Behavioral Control and Guarded Self-Optimization in Large Language Models](https://doi.org/10.5281/zenodo.18321444) — *2026 · Zenodo (CERN European Organization for ...* `adaptive`
 - [Cache Hit Rate as a Primary Cost Predictor in Production LLM Systems: Context Complexity Over Task Complexity](https://doi.org/10.5281/zenodo.19432934) — *2026 · Zenodo (CERN European Organization for ...*
 - [Hybrid Verified Decoding: Learning to Allocate Verification in Speculative Decoding](https://arxiv.org/abs/2606.01019) — *2026 · arXiv*
@@ -759,9 +868,21 @@ a real batched serving system.
 
 ### Retrieval-Augmented Generation
 
+> **Reading picks**
+>
+> - ⭐ [Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting](https://arxiv.org/abs/2407.08223)
+
+**More papers in this category**
+
 - [Speculative Retrieval-Augmented Generation for Cost-Efficient Large Language Model Inference](https://doi.org/10.55041/isjem07213) — *2026 · International Scientific Journal of Eng...*
 
 ### Diffusion & Non-Autoregressive Models
+
+> **Reading picks**
+>
+> - ⭐ [Speculative Diffusion Decoding: Accelerating Language Generation through Diffusion](https://arxiv.org/abs/2408.05636)
+
+**More papers in this category**
 
 - [DiffuSpec: Unlocking Diffusion Language Models for Speculative Decoding](https://arxiv.org/abs/2510.02358) — *2026 · arXiv* `adaptive`
 - [Diffusion Language Model Parallel Decoding via Product-of-Experts Bridge](https://arxiv.org/abs/2606.08048) — *2026 · arXiv*
@@ -772,11 +893,16 @@ a real batched serving system.
 - [Rejection Mixing: Fast Semantic Propagation of Mask Tokens for Efficient DLLM Inference](https://arxiv.org/abs/2602.22868) — *2026 · Open MIND* `training-free`
 - [Reviving Any-Subset Autoregressive Models with Principled Parallel Sampling and Speculative Decoding](https://arxiv.org/abs/2504.20456) — *2025 · arXiv*
 - [SpecDiff-2: Scaling Diffusion Drafter Alignment For Faster Speculative Decoding](https://arxiv.org/abs/2511.00606) — *2025 · arXiv* `lossless`
-- [Speculative Diffusion Decoding: Accelerating Language Generation through Diffusion](https://arxiv.org/abs/2408.05636) — *2024 · arXiv*
 - [Structuring The Future: Diffusion LLM Speculative Decoding via Calibrated Draft Graphs](https://arxiv.org/abs/2509.18085) — *2025 · arXiv* `adaptive`
 - [TEAM: Temporal-Spatial Consistency Guided Expert Activation for MoE Diffusion Language Model Acceleration](https://arxiv.org/abs/2602.08404) — *2026 · Open MIND* `training-free`
 
 ### Mixture-of-Experts Targets
+
+> **Reading picks**
+>
+> - ⭐⭐ [EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty](https://arxiv.org/abs/2401.15077)
+
+**More papers in this category**
 
 - [D-cut: Adaptive Verification Depth Pruning for Batched Speculative Decoding](https://arxiv.org/abs/2607.14647) — *2026 · arXiv* `adaptive`
 - [Duo-LLM: A Framework for Studying Adaptive Computation in Large Language Models](https://arxiv.org/abs/2410.10846) — *2024 · arXiv* `adaptive`
@@ -787,15 +913,26 @@ a real batched serving system.
 
 *Translation, code, biomedical, recommendation.*
 
+> **Reading picks**
+>
+> - ⭐ [FastDraft: How to Train Your Draft](https://arxiv.org/abs/2411.11055)
+
+**More papers in this category**
+
 - [Alignment-Augmented Speculative Decoding with Alignment Sampling and Conditional Verification](https://arxiv.org/abs/2505.13204) — *2025 · Open MIND* `training-free` `adaptive`
 - [Confidence-Modulated Speculative Decoding for Large Language Models](https://arxiv.org/abs/2508.15371) — *2025 · arXiv*
-- [FastDraft: How to Train Your Draft](https://arxiv.org/abs/2411.11055) — *2024 · arXiv*
 
 ## Theory & Evaluation
 
 ### Speedup Models & Analysis
 
 *Expected acceptance length, optimal draft length.*
+
+> **Reading picks**
+>
+> - ⭐⭐ [The Synergy of Speculative Decoding and Batching in Serving Large Language Models](https://arxiv.org/abs/2310.18813)
+
+**More papers in this category**
 
 - [Diffusion Models are Secretly Exchangeable: Parallelizing DDPMs via Autospeculation](https://arxiv.org/abs/2505.03983) — *2025 · arXiv*
 - [GRIFFIN: Effective Token Alignment for Faster Speculative Decoding](https://arxiv.org/abs/2502.11018) — *2025 · arXiv*
@@ -805,13 +942,26 @@ a real batched serving system.
 
 ### Optimality & Limits
 
-- [Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits](https://arxiv.org/abs/2410.18234) — *2024 · arXiv*
+> **Reading picks**
+>
+> - ⭐ [SpecTr: Fast Speculative Decoding via Optimal Transport](https://arxiv.org/abs/2310.15141)
+> - ⭐⭐⭐ [Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits](https://arxiv.org/abs/2410.18234)
+
+**More papers in this category**
+
 - [Coupling without Communication and Drafter-Invariant Speculative Decoding](https://arxiv.org/abs/2408.07978) — *2024 · arXiv*
 - [Towards Optimal Multi-draft Speculative Decoding](https://arxiv.org/abs/2502.18779) — *2025 · arXiv*
 
 ### Benchmarks & Measurement
 
 *Wall-clock versus block-efficiency, and how to compare fairly.*
+
+> **Reading picks**
+>
+> - ⭐ [Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding](https://arxiv.org/abs/2401.07851)
+> - ⭐⭐⭐ [Decoding Speculative Decoding](https://arxiv.org/abs/2402.01528)
+
+**More papers in this category**
 
 - [Accelerating PayPal's Commerce Agent with Speculative Decoding: An Empirical Study on EAGLE3 with Fine-Tuned Nemotron Models](https://arxiv.org/abs/2604.19767) — *2026 · arXiv*
 - [Acceptance Dynamics Across Cognitive Domains in Speculative Decoding](https://arxiv.org/abs/2604.14682) — *2026 · arXiv* `tree`
@@ -821,6 +971,59 @@ a real batched serving system.
 - [Parallel Token Prediction for Language Models](https://arxiv.org/abs/2512.21323) — *2025 · Open MIND*
 - [Spec-AUF: Accept-Until-Fail Training under Train-Inference Misalignment for Masked Block Drafters](https://arxiv.org/abs/2607.01893) — *2026 · arXiv*
 - [Uncertainty-Aware Speculative Decoding for Diffusion Language Models in Long Document Generation](https://doi.org/10.54097/w9c56t64) — *2026 · Jisuanji shenghuojia.*
+
+## Statistics
+
+Papers per year (by first public appearance):
+
+| Year | Papers | |
+|------|--------|---|
+| 2018 | 1 | `█` |
+| 2022 | 2 | `█` |
+| 2023 | 16 | `██` |
+| 2024 | 113 | `████████████` |
+| 2025 | 244 | `██████████████████████████` |
+| 2026 *(partial)* | 369 | `████████████████████████████████████████` |
+
+> The corpus snapshot ends **2026-07-25**, so 2026 is a partial year and is
+> further under-counted by catalogue indexing lag — treat its row as a lower bound.
+
+Papers per taxonomy branch:
+
+| Category | Papers |
+|----------|--------|
+| `survey` — Surveys & Position Papers | 18 |
+| `verify-lossless` — Lossless Acceptance | 34 |
+| `draft-independent` — Independent Draft Models | 120 |
+| `draft-self` — Self-Drafting | 37 |
+| `draft-heads` — Auxiliary Prediction Heads | 52 |
+| `draft-retrieval` — Retrieval, N-gram & Model-Free | 22 |
+| `draft-mtp` — Multi-Token Prediction Objectives | 27 |
+| `draft-cascade` — Cascades & Hierarchies | 7 |
+| `verify-tree` — Token-Tree Verification | 36 |
+| `verify-relaxed` — Relaxed & Lossy Acceptance | 12 |
+| `verify-multidraft` — Multi-Draft & Optimal Acceptance | 5 |
+| `train-distill` — Distillation | 19 |
+| `train-online` — Online & Test-Time Adaptation | 5 |
+| `train-arch` — Drafter Architecture | 1 |
+| `sys-batching` — Batching, Scheduling & Throughput | 121 |
+| `sys-distributed` — Distributed & Pipelined Serving | 13 |
+| `sys-memory` — KV Cache, Offloading & Quantization | 42 |
+| `sys-edge` — On-Device & Edge | 36 |
+| `sys-impl` — Production Implementations | 10 |
+| `app-longcontext` — Long Context | 9 |
+| `app-multimodal` — Multimodal, Speech & Video | 36 |
+| `app-reasoning` — Reasoning & Test-Time Compute | 40 |
+| `app-agents` — Agents, Tool Use & Structured Output | 6 |
+| `app-rag` — Retrieval-Augmented Generation | 2 |
+| `app-diffusion` — Diffusion & Non-Autoregressive Models | 12 |
+| `app-moe` — Mixture-of-Experts Targets | 4 |
+| `app-domain` — Domain-Specific Applications | 3 |
+| `theory-analysis` — Speedup Models & Analysis | 5 |
+| `theory-optimal` — Optimality & Limits | 3 |
+| `eval-benchmark` — Benchmarks & Measurement | 8 |
+
+Regenerate with `make stats` (writes figures to [paper/figures/](paper/figures/)).
 
 ## License
 

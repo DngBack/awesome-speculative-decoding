@@ -30,6 +30,13 @@
   landmark: true
   note: The target model drafts for itself by skipping a selected subset of its own layers.
   verified: true
+  reading: core
+  reading_for:
+  - draft-self
+  reading_note: 'The canonical training-free self-speculation paper: draft by skipping the target model''s
+    own layers.'
+  first_public: '2023-09-15'
+  timeline_label: Draft & Verify
 - title: 'Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative
     Decoding'
   year: 2024
@@ -58,6 +65,12 @@
   landmark: true
   note: The reference prior survey; also introduces Spec-Bench.
   verified: true
+  reading: recommended
+  reading_for:
+  - survey
+  - eval-benchmark
+  reading_note: Use as the broad map and as the entry point to Spec-Bench before comparing reported speedups.
+  first_public: '2024-01-15'
 - title: Fast Inference from Transformers via Speculative Decoding
   year: 2022
   date: '2022-11-30'
@@ -80,6 +93,13 @@
   note: Founding paper. Introduces speculative decoding and the modified rejection-sampling rule that
     provably preserves the target distribution.
   verified: true
+  reading: core
+  reading_for:
+  - verify-lossless
+  reading_note: Read for the exact rejection-sampling rule and the proof that target-model outputs are
+    preserved.
+  first_public: '2022-11-30'
+  timeline_label: Exact SD
 - title: Accelerating Large Language Model Decoding with Speculative Sampling
   year: 2023
   date: '2023-02-02'
@@ -106,6 +126,12 @@
   landmark: true
   note: Concurrent founding paper; scales speculative sampling to Chinchilla.
   verified: true
+  reading: recommended
+  reading_for:
+  - verify-lossless
+  reading_note: Read beside Leviathan et al. for the concurrent large-scale formulation and distributed
+    Chinchilla results.
+  first_public: '2023-02-02'
 - title: 'Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads'
   year: 2024
   date: '2024-01-19'
@@ -134,6 +160,13 @@
   landmark: true
   note: Extra decoding heads on the target model plus typical acceptance; no separate draft model.
   verified: true
+  reading: core
+  reading_for:
+  - draft-heads
+  reading_note: Establishes the multi-head drafter family and shows how heads, token trees, and relaxed
+    acceptance fit together.
+  first_public: '2024-01-19'
+  timeline_label: Medusa
 - title: 'REST: Retrieval-Based Speculative Decoding'
   year: 2023
   date: '2023-11-14'
@@ -159,6 +192,13 @@
   landmark: true
   note: Drafts retrieved from a datastore instead of generated; fully training-free.
   verified: true
+  reading: core
+  reading_for:
+  - draft-retrieval
+  reading_note: 'The essential model-free branch: retrieve draft continuations instead of running a draft
+    network.'
+  first_public: '2023-11-14'
+  timeline_label: REST
 - title: Break the Sequential Dependency of LLM Inference Using Lookahead Decoding
   year: 2024
   date: '2024-02-03'
@@ -184,6 +224,12 @@
   landmark: true
   note: Jacobi-style parallel n-gram generation and verification; no draft model.
   verified: true
+  reading: recommended
+  reading_for:
+  - draft-self
+  reading_note: A distinct self-drafting route based on Jacobi iteration; useful when no auxiliary model
+    or datastore is available.
+  first_public: '2024-02-03'
 - title: 'DistillSpec: Improving Speculative Decoding via Knowledge Distillation'
   year: 2023
   date: '2023-10-12'
@@ -211,6 +257,13 @@
   landmark: true
   note: Aligns drafter to target by distillation; acceptance rate is an alignment metric.
   verified: true
+  reading: core
+  reading_for:
+  - train-distill
+  reading_note: Explains why acceptance is an alignment problem and which on-policy data and divergences
+    improve it.
+  first_public: '2023-10-12'
+  timeline_label: DistillSpec
 - title: 'EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty'
   year: 2024
   date: '2024-01-26'
@@ -237,6 +290,13 @@
   landmark: true
   note: Autoregress in feature space rather than token space; large gain in acceptance length.
   verified: true
+  reading: core
+  reading_for:
+  - draft-heads
+  - app-moe
+  reading_note: The key feature-level drafting paper; also includes an important Mixtral MoE evaluation.
+  first_public: '2024-01-26'
+  timeline_label: EAGLE
 - title: 'SpecInfer: Accelerating Generative Large Language Model Serving with Tree-based Speculative
     Inference and Verification'
   year: 2023
@@ -277,6 +337,12 @@
   landmark: true
   note: Introduces token-tree verification with a block-causal tree attention mask.
   verified: true
+  reading: core
+  reading_for:
+  - verify-tree
+  reading_note: The clearest entry point to token trees, tree attention masks, and parallel branch verification.
+  first_public: '2023-05-16'
+  timeline_label: SpecInfer
 - title: Better & Faster Large Language Models via Multi-token Prediction
   year: 2024
   date: '2024-04-30'
@@ -300,6 +366,12 @@
   landmark: true
   note: Multi-token prediction as a pretraining objective; the model becomes its own drafter.
   verified: true
+  reading: core
+  reading_for:
+  - draft-mtp
+  reading_note: Connects multi-token pretraining to both model quality and a built-in speculative drafter.
+  first_public: '2024-04-30'
+  timeline_label: MTP
 - title: 'SpecTr: Fast Speculative Decoding via Optimal Transport'
   year: 2023
   date: '2023-01-01'
@@ -325,6 +397,13 @@
   landmark: true
   note: Casts multi-draft acceptance as optimal transport, giving a principled optimal rule.
   verified: true
+  reading: recommended
+  reading_for:
+  - verify-multidraft
+  - theory-optimal
+  reading_note: The principled entry to multi-draft acceptance via optimal transport and approximate optimal
+    algorithms.
+  first_public: '2023-10-23'
 - title: 'Sequoia: Scalable, Robust, and Hardware-aware Speculative Decoding'
   year: 2024
   date: '2024-02-19'
@@ -355,6 +434,12 @@
   landmark: true
   note: Treats tree topology as an optimisation problem solved against a hardware cost model.
   verified: true
+  reading: recommended
+  reading_for:
+  - verify-tree
+  reading_note: Go deeper on token trees as an optimization problem tied to sampling temperature and measured
+    hardware cost.
+  first_public: '2024-02-19'
 - title: Blockwise Parallel Decoding for Deep Autoregressive Models
   year: 2018
   date: null
@@ -362,10 +447,10 @@
   - Mitchell Stern
   - Noam Shazeer
   - Jakob Uszkoreit
-  venue: Advances in Neural Information Processing Systems
-  arxiv: null
+  venue: null
+  arxiv: '1811.03115'
   doi: null
-  url: null
+  url: http://arxiv.org/abs/1811.03115v1
   openalex_id: null
   citations: 0
   primary: draft-mtp
@@ -375,35 +460,13 @@
   curated: true
   landmark: true
   note: 'The 2018 precursor: extra output heads predict several tokens, verified in one pass.'
-  verified: false
-- title: Optimizing Speculative Decoding for Serving Large Language Models Using Goodput
-  year: 2024
-  date: null
-  authors:
-  - Xiaoxuan Liu
-  - Cade Daniel
-  - Langxiang Hu
-  - Woosuk Kwon
-  - Zhuohan Li
-  - Xiangxi Mo
-  - Alvin Cheung
-  - Zhijie Deng
-  - Ion Stoica
-  - Hao Zhang
-  venue: null
-  arxiv: null
-  doi: null
-  url: null
-  openalex_id: null
-  citations: 0
-  primary: sys-batching
-  secondary: []
-  flags: []
-  confidence: 0
-  curated: true
-  landmark: true
-  note: 'SmartSpec: chooses speculation length per request from a goodput model.'
-  verified: false
+  verified: true
+  reading: core
+  reading_for:
+  - draft-mtp
+  reading_note: 'Start with the pre-LLM precursor: parallel future-token heads plus longest-prefix verification.'
+  first_public: '2018-11-07'
+  timeline_label: Blockwise
 - title: 'TriForce: Lossless Acceleration of Long Sequence Generation with Hierarchical Speculative Decoding'
   year: 2024
   date: '2024-04-18'
@@ -430,6 +493,50 @@
   landmark: true
   note: Hierarchical speculation targeting the long-context KV-cache bottleneck.
   verified: true
+  reading: core
+  reading_for:
+  - app-longcontext
+  reading_note: 'The core long-context paper: a small model speculates for a sparse-KV intermediate drafter.'
+  first_public: '2024-04-18'
+  timeline_label: TriForce
+- title: 'TurboSpec: Closed-loop Speculation Control System for Optimizing LLM Serving Goodput'
+  year: 2024
+  date: '2024-06-20'
+  authors:
+  - Xiaoxuan Liu
+  - Park, Jongseok
+  - Langxiang Hu
+  - Woosuk Kwon
+  - Zhuohan Li
+  - Zhang, Chen
+  - Du, Kuntai
+  - Xiangxi Mo
+  - You, Kaichao
+  - Alvin Cheung
+  - Zhijie Deng
+  - Ion Stoica
+  - Hao Zhang
+  venue: arXiv (Cornell University)
+  arxiv: '2406.14066'
+  doi: 10.48550/arxiv.2406.14066
+  url: http://arxiv.org/abs/2406.14066
+  openalex_id: W4399911469
+  citations: 0
+  primary: sys-batching
+  secondary: []
+  flags:
+  - adaptive
+  confidence: 7
+  curated: true
+  landmark: true
+  note: TurboSpec (introduced as SmartSpec) chooses speculation length per request from a serving-goodput
+    model.
+  verified: true
+  reading: recommended
+  reading_for:
+  - sys-batching
+  reading_note: 'The systems read for continuous batching: speculation length must react to load and acceptance.'
+  first_public: '2024-06-20'
 - title: DeepSeek-V3 Technical Report
   year: 2024
   date: '2024-12-27'
@@ -474,6 +581,12 @@
   note: Ships an MTP module in a frontier production model, used directly for speculative decoding at
     serving time.
   verified: true
+  reading: recommended
+  reading_for:
+  - draft-mtp
+  reading_note: A production-scale case study showing MTP carried from training into deployment-time speculative
+    decoding.
+  first_public: '2024-12-27'
 - title: 'EdgeLLM: Fast On-Device LLM Inference With Speculative Decoding'
   year: 2024
   date: '2024-12-23'
@@ -527,6 +640,13 @@
   landmark: false
   note: Early seq2seq formulation of draft-then-verify.
   verified: true
+  reading: core
+  reading_for:
+  - draft-independent
+  reading_note: Introduces a learned independent drafter and efficient verification before the modern
+    LLM formulation.
+  first_public: '2022-03-30'
+  timeline_label: SpecDec
 - title: 'EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees'
   year: 2024
   date: '2024-01-01'
@@ -554,6 +674,12 @@
   landmark: false
   note: Context-dependent dynamic draft trees using drafter confidence.
   verified: true
+  reading: recommended
+  reading_for:
+  - verify-tree
+  reading_note: Follow EAGLE with this context-aware tree construction method driven by calibrated drafter
+    confidence.
+  first_public: '2024-06-24'
 - title: 'LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding'
   year: 2024
   date: '2024-01-01'
@@ -586,6 +712,12 @@
   landmark: false
   note: Layer-dropout training makes early exits accurate enough to draft, sharing one KV cache.
   verified: true
+  reading: recommended
+  reading_for:
+  - draft-self
+  reading_note: A practical follow-up when training can be changed to make early-exit drafts reliable
+    and KV-cache sharing cheap.
+  first_public: '2024-04-25'
 - title: 'LLMCad: Fast and Scalable On-device Large Language Model Inference'
   year: 2023
   date: '2023-09-08'
@@ -610,8 +742,14 @@
   confidence: 4
   curated: true
   landmark: false
-  note: null
+  note: A small on-device model generates while a larger model selectively verifies and corrects.
   verified: true
+  reading: recommended
+  reading_for:
+  - sys-edge
+  reading_note: Start here for the edge setting, where memory pressure, verification frequency, and quality
+    control meet.
+  first_public: '2023-09-08'
 - title: 'SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer
     Devices'
   year: 2024
@@ -635,8 +773,15 @@
   confidence: 5
   curated: true
   landmark: false
-  note: null
+  note: Uses large speculative trees to hide weight-loading and offloading costs on memory-constrained
+    consumer hardware.
   verified: true
+  reading: recommended
+  reading_for:
+  - sys-memory
+  reading_note: A systems-oriented read on trading extra parallel candidates for fewer expensive target-model
+    weight loads.
+  first_public: '2024-06-04'
 - title: Speculative Decoding with Big Little Decoder
   year: 2023
   date: '2023-01-01'
@@ -663,6 +808,12 @@
   landmark: false
   note: Fallback/rollback policy between a small and a large model; trades exactness for latency.
   verified: true
+  reading: recommended
+  reading_for:
+  - verify-relaxed
+  reading_note: 'A useful contrast with lossless SD: the fallback policy makes the latency-versus-quality
+    trade explicit.'
+  first_public: '2023-02-15'
 - title: Accelerating LLM Inference with Staged Speculative Decoding
   year: 2023
   date: '2023-08-08'
@@ -682,8 +833,14 @@
   confidence: 4
   curated: true
   landmark: false
-  note: null
+  note: Adds an intermediate model tier so drafting itself can be accelerated by speculation.
   verified: true
+  reading: recommended
+  reading_for:
+  - draft-cascade
+  reading_note: 'The cleanest starting point for cascades: understand when a second speculative stage
+    repays its extra coordination.'
+  first_public: '2023-08-08'
 - title: Cascade Speculative Drafting for Even Faster LLM Inference
   year: 2023
   date: '2023-12-18'
@@ -730,6 +887,13 @@
   landmark: false
   note: Empirical study of how draft-model choice interacts with throughput.
   verified: true
+  reading: recommended
+  reading_for:
+  - sys-batching
+  - eval-benchmark
+  reading_note: Use this empirical study to avoid judging methods by acceptance rate alone; draft cost
+    and throughput matter.
+  first_public: '2024-02-02'
 - title: 'Ouroboros: Generating Longer Drafts Phrase by Phrase for Faster Speculative Decoding'
   year: 2024
   date: '2024-01-01'
@@ -761,6 +925,43 @@
   landmark: false
   note: null
   verified: true
+- title: 'Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting'
+  year: 2024
+  date: '2024-07-11'
+  authors:
+  - Zilong Wang
+  - Zifeng Wang
+  - Long Tan Le
+  - Huaixiu Zheng
+  - Swaroop Mishra
+  - Vinçent Pérot
+  - Yuwei Zhang
+  - Anush Mattapalli
+  - Ankur Taly
+  - Jingbo Shang
+  - Chen-Yu Lee
+  - Tomas Pfister
+  venue: arXiv (Cornell University)
+  arxiv: '2407.08223'
+  doi: 10.48550/arxiv.2407.08223
+  url: http://arxiv.org/abs/2407.08223
+  openalex_id: W4400611538
+  citations: 7
+  primary: app-rag
+  secondary:
+  - draft-retrieval
+  flags: []
+  confidence: 4
+  curated: true
+  landmark: false
+  note: Parallel RAG drafts from a distilled specialist are verified by a larger generalist model.
+  verified: true
+  reading: recommended
+  reading_for:
+  - app-rag
+  reading_note: The application-level RAG entry point; note that it speculates over answer drafts, not
+    token prefixes.
+  first_public: '2024-07-11'
 - title: Online Speculative Decoding
   year: 2023
   date: '2023-10-11'
@@ -788,6 +989,12 @@
   landmark: false
   note: Continuously retrains the drafter on the live query distribution using spare serving capacity.
   verified: true
+  reading: recommended
+  reading_for:
+  - train-online
+  reading_note: The starting point for adapting a drafter online as live traffic drifts away from its
+    training distribution.
+  first_public: '2023-10-11'
 - title: Multi-candidate Speculative Decoding
   year: 2024
   date: '2024-01-12'
@@ -810,6 +1017,73 @@
   landmark: false
   note: null
   verified: true
+- title: 'QSpec: Speculative Decoding with Complementary Quantization Schemes'
+  year: 2024
+  date: '2024-10-15'
+  authors:
+  - Association for Computational Linguistics 2025
+  - Kong, Lingpeng
+  - Lu, Wenhao
+  - Wang, Sheng
+  - Wu, Chuan
+  - Zhao, Juntao
+  venue: Open MIND
+  arxiv: '2410.11305'
+  doi: 10.48448/aaad-3840
+  url: https://doi.org/10.18653/v1/2025.emnlp-main.240
+  openalex_id: W4416036839
+  citations: 3
+  primary: sys-memory
+  secondary:
+  - app-reasoning
+  - sys-batching
+  flags:
+  - training-free
+  - open-source
+  confidence: 4
+  curated: true
+  landmark: false
+  note: Pairs differently quantized draft and target paths to reduce memory traffic while retaining verification.
+  verified: true
+  reading: recommended
+  reading_for:
+  - sys-memory
+  reading_note: The focused follow-up for understanding how speculative decoding composes with quantization.
+  first_public: '2024-10-15'
+- title: Reward-Guided Speculative Decoding for Efficient LLM Reasoning
+  year: 2025
+  date: '2025-01-31'
+  authors:
+  - Baohao Liao
+  - Yuhui Xu
+  - Hanze Dong
+  - Junnan Li
+  - Christof Monz
+  - Silvio Savarese
+  - Doyen Sahoo
+  - Caiming Xiong
+  venue: UvA-DARE (University of Amsterdam)
+  arxiv: '2501.19324'
+  doi: 10.48550/arxiv.2501.19324
+  url: https://handle.uba.uva.nl/personal/pure/en/publications/rewardguided-speculative-decoding-for-efficient-llm-reasoning(44bc630a-eb08-4eed-aa54-7e8f9d43a63c).html
+  openalex_id: W4407091778
+  citations: 3
+  primary: app-reasoning
+  secondary:
+  - draft-independent
+  flags:
+  - open-source
+  confidence: 7
+  curated: true
+  landmark: false
+  note: A process reward model decides when the target should replace a draft reasoning step.
+  verified: true
+  reading: recommended
+  reading_for:
+  - app-reasoning
+  reading_note: The reasoning entry point; it deliberately trades unbiased sampling for a reward-aware
+    compute-quality policy.
+  first_public: '2025-01-31'
 - title: 'Falcon: Faster and Parallel Inference of Large Language Models Through Enhanced Semi-Autoregressive
     Drafting and Custom-Designed Decoding Tree'
   year: 2024
@@ -838,6 +1112,35 @@
   landmark: false
   note: null
   verified: true
+- title: Faster Speech-LLaMA Inference with Multi-token Prediction
+  year: 2024
+  date: '2024-09-12'
+  authors:
+  - Desh Raj
+  - Gil Keren
+  - Junteng Jia
+  - Jay Mahadeokar
+  - Ozlem Kalinli
+  venue: null
+  arxiv: '2409.08148'
+  doi: 10.1109/icassp49660.2025.10890328
+  url: https://doi.org/10.1109/icassp49660.2025.10890328
+  openalex_id: W4408354809
+  citations: 2
+  primary: app-multimodal
+  secondary: []
+  flags: []
+  confidence: 8
+  curated: true
+  landmark: false
+  note: Adapts multi-token prediction and verification to Speech-LLaMA while preserving word error rate.
+  verified: true
+  reading: recommended
+  reading_for:
+  - app-multimodal
+  reading_note: A concrete speech case study with both threshold-based and verification-based multi-token
+    decoding.
+  first_public: '2024-09-12'
 - title: 'Hydra: Sequentially-Dependent Draft Heads for Medusa Decoding'
   year: 2024
   date: '2024-02-07'
@@ -889,8 +1192,14 @@
   confidence: 5
   curated: true
   landmark: false
-  note: null
+  note: PEARL overlaps drafting and verification and adapts draft length to reduce pipeline bubbles.
   verified: true
+  reading: recommended
+  reading_for:
+  - sys-distributed
+  reading_note: Read for asynchronous draft/verify overlap and the control problem created by distributed
+    pipeline imbalance.
+  first_public: '2024-08-20'
 - title: The Synergy of Speculative Decoding and Batching in Serving Large Language Models
   year: 2023
   date: '2023-10-28'
@@ -913,6 +1222,14 @@
   landmark: false
   note: Shows the optimal speculation length shrinks as batch size grows.
   verified: true
+  reading: core
+  reading_for:
+  - sys-batching
+  - theory-analysis
+  reading_note: Establishes the batch-size interaction and a quantitative model for choosing adaptive
+    speculation length.
+  first_public: '2023-10-28'
+  timeline_label: Batching × SD
 - title: 'Beyond the Speculative Game: A Survey of Speculative Execution in Large Language Models'
   year: 2024
   date: '2024-04-23'
@@ -966,9 +1283,9 @@
   - Chao Zhang
   - Hongyang Zhang
   venue: null
-  arxiv: null
+  arxiv: '2503.01840'
   doi: null
-  url: null
+  url: http://arxiv.org/abs/2503.01840v3
   openalex_id: null
   citations: 0
   primary: draft-heads
@@ -979,7 +1296,46 @@
   landmark: false
   note: Removes the feature-prediction constraint and fuses multi-layer features; scales with training
     data.
-  verified: false
+  verified: true
+  reading: recommended
+  reading_for:
+  - draft-heads
+  - train-arch
+  reading_note: 'Read for the modern EAGLE drafter architecture: direct token prediction, multi-layer
+    fusion, and data scaling.'
+  first_public: '2025-03-03'
+- title: 'FastDraft: How to Train Your Draft'
+  year: 2024
+  date: '2024-11-17'
+  authors:
+  - Ofir Zafrir
+  - Igor Margulis
+  - Dorin Shteyman
+  - Shira Guskin
+  - Guy Boudoukh
+  venue: null
+  arxiv: '2411.11055'
+  doi: 10.18653/v1/2025.findings-acl.1156
+  url: https://doi.org/10.18653/v1/2025.findings-acl.1156
+  openalex_id: W4412887755
+  citations: 0
+  primary: app-domain
+  secondary:
+  - draft-independent
+  - sys-edge
+  flags: []
+  confidence: 6
+  curated: true
+  landmark: false
+  note: Studies draft-model training choices and their transfer across tasks and domains.
+  verified: true
+  reading: recommended
+  reading_for:
+  - app-domain
+  - train-distill
+  reading_note: 'Read for the practical recipe: data, objectives, and generalization matter more than
+    drafter size alone.'
+  first_public: '2024-11-17'
 - title: 'Inference with Reference: Lossless Acceleration of Large Language Models'
   year: 2023
   date: null
@@ -993,9 +1349,9 @@
   - Rangan Majumder
   - Furu Wei
   venue: null
-  arxiv: null
+  arxiv: '2304.04487'
   doi: null
-  url: null
+  url: http://arxiv.org/abs/2304.04487v1
   openalex_id: null
   citations: 0
   primary: draft-retrieval
@@ -1005,7 +1361,13 @@
   curated: true
   landmark: false
   note: 'LLMA: copy spans from the prompt/context when output overlaps the input.'
-  verified: false
+  verified: true
+  reading: recommended
+  reading_for:
+  - draft-retrieval
+  reading_note: 'Read when outputs overlap supplied context: LLMA copies reference spans and verifies
+    them losslessly.'
+  first_public: '2023-04-10'
 - title: 'Kangaroo: Lossless Self-Speculative Decoding via Double Early Exiting'
   year: 2024
   date: '2024-04-29'
@@ -1061,6 +1423,12 @@
   landmark: false
   note: Shows speculation can *increase* throughput at long context and large batch.
   verified: true
+  reading: recommended
+  reading_for:
+  - app-longcontext
+  reading_note: Read for the counter-intuitive regime where longer context and larger batches make speculation
+    more attractive.
+  first_public: '2024-08-20'
 - title: 'Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits'
   year: 2024
   date: '2024-10-23'
@@ -1083,8 +1451,14 @@
   confidence: 0
   curated: true
   landmark: false
-  note: null
+  note: Decomposes multi-draft sampling into canonical architectures and characterizes their theoretical
+    limits.
   verified: true
+  reading: recommended
+  reading_for:
+  - theory-optimal
+  reading_note: Read after SpecTr for the canonical decomposition and limits of multi-draft architectures.
+  first_public: '2024-10-23'
 - title: Recurrent Drafter for Fast Speculative Decoding in Large Language Models
   year: 2024
   date: '2024-03-14'
@@ -1170,6 +1544,69 @@
   landmark: false
   note: null
   verified: true
+- title: 'Speculative Actions: A Lossless Framework for Faster Agentic Systems'
+  year: 2025
+  date: '2025-10-05'
+  authors:
+  - Naimeng Ye
+  - Ahuja, Arnav
+  - Georgios Liargkovas
+  - Y. Lu
+  - Kostis Kaffes
+  - Tianyi Peng
+  venue: arXiv (Cornell University)
+  arxiv: '2510.04371'
+  doi: 10.48550/arxiv.2510.04371
+  url: https://arxiv.org/abs/2510.04371
+  openalex_id: W4414971537
+  citations: 0
+  primary: app-agents
+  secondary:
+  - verify-relaxed
+  - verify-tree
+  flags:
+  - lossless
+  confidence: 4
+  curated: true
+  landmark: false
+  note: Extends lossless speculation from token generation to tool actions in agentic workflows.
+  verified: true
+  reading: recommended
+  reading_for:
+  - app-agents
+  reading_note: Read to see which exactness ideas survive when the speculative unit is an action rather
+    than a token.
+  first_public: '2025-10-06'
+- title: 'Speculative Diffusion Decoding: Accelerating Language Generation through Diffusion'
+  year: 2024
+  date: '2024-08-10'
+  authors:
+  - Jacob K. Christopher
+  - Brian R. Bartoldson
+  - Ben-Nun, Tal
+  - Cardei, Michael
+  - Kailkhura, Bhavya
+  - Fioretto, Ferdinando
+  venue: arXiv (Cornell University)
+  arxiv: '2408.05636'
+  doi: 10.48550/arxiv.2408.05636
+  url: http://arxiv.org/abs/2408.05636
+  openalex_id: W4402502794
+  citations: 0
+  primary: app-diffusion
+  secondary: []
+  flags: []
+  confidence: 7
+  curated: true
+  landmark: false
+  note: Uses a discrete diffusion model to parallelize the drafting stage as well as verification.
+  verified: true
+  reading: recommended
+  reading_for:
+  - app-diffusion
+  reading_note: Start here for diffusion drafters and for understanding how parallel proposal generation
+    changes the loop.
+  first_public: '2024-08-10'
 - title: 'Turning Trash into Treasure: Accelerating Inference of Large Language Models with Token Recycling'
   year: 2024
   date: '2024-08-16'
@@ -1590,38 +2027,6 @@
   primary: sys-batching
   secondary:
   - draft-self
-  flags: []
-  confidence: 4
-  curated: false
-  landmark: false
-  note: null
-  verified: true
-- title: 'Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting'
-  year: 2024
-  date: '2024-07-11'
-  authors:
-  - Zilong Wang
-  - Zifeng Wang
-  - Long Tan Le
-  - Huaixiu Zheng
-  - Swaroop Mishra
-  - Vinçent Pérot
-  - Yuwei Zhang
-  - Anush Mattapalli
-  - Ankur Taly
-  - Jingbo Shang
-  - Chen-Yu Lee
-  - Tomas Pfister
-  venue: arXiv (Cornell University)
-  arxiv: '2407.08223'
-  doi: 10.48550/arxiv.2407.08223
-  url: http://arxiv.org/abs/2407.08223
-  openalex_id: W4400611538
-  citations: 7
-  primary: app-longcontext
-  secondary:
-  - app-rag
-  - draft-retrieval
   flags: []
   confidence: 4
   curated: false
@@ -2117,62 +2522,6 @@
   landmark: false
   note: null
   verified: true
-- title: 'QSpec: Speculative Decoding with Complementary Quantization Schemes'
-  year: 2024
-  date: '2024-10-15'
-  authors:
-  - Association for Computational Linguistics 2025
-  - Kong, Lingpeng
-  - Lu, Wenhao
-  - Wang, Sheng
-  - Wu, Chuan
-  - Zhao, Juntao
-  venue: Open MIND
-  arxiv: '2410.11305'
-  doi: 10.48448/aaad-3840
-  url: https://doi.org/10.18653/v1/2025.emnlp-main.240
-  openalex_id: W4416036839
-  citations: 3
-  primary: sys-memory
-  secondary:
-  - app-reasoning
-  - sys-batching
-  flags:
-  - training-free
-  - open-source
-  confidence: 4
-  curated: false
-  landmark: false
-  note: null
-  verified: true
-- title: Reward-Guided Speculative Decoding for Efficient LLM Reasoning
-  year: 2025
-  date: '2025-01-31'
-  authors:
-  - Baohao Liao
-  - Yuhui Xu
-  - Hanze Dong
-  - Junnan Li
-  - Christof Monz
-  - Silvio Savarese
-  - Doyen Sahoo
-  - Caiming Xiong
-  venue: UvA-DARE (University of Amsterdam)
-  arxiv: '2501.19324'
-  doi: 10.48550/arxiv.2501.19324
-  url: https://handle.uba.uva.nl/personal/pure/en/publications/rewardguided-speculative-decoding-for-efficient-llm-reasoning(44bc630a-eb08-4eed-aa54-7e8f9d43a63c).html
-  openalex_id: W4407091778
-  citations: 3
-  primary: app-reasoning
-  secondary:
-  - draft-independent
-  flags:
-  - open-source
-  confidence: 7
-  curated: false
-  landmark: false
-  note: null
-  verified: true
 - title: 'S3D: A Simple and Cost-Effective Self-Speculative Decoding Scheme for Low-Memory GPUs'
   year: 2024
   date: '2024-05-30'
@@ -2564,29 +2913,6 @@
   secondary: []
   flags: []
   confidence: 7
-  curated: false
-  landmark: false
-  note: null
-  verified: true
-- title: Faster Speech-LLaMA Inference with Multi-token Prediction
-  year: 2024
-  date: '2024-09-12'
-  authors:
-  - Desh Raj
-  - Gil Keren
-  - Junteng Jia
-  - Jay Mahadeokar
-  - Ozlem Kalinli
-  venue: null
-  arxiv: '2409.08148'
-  doi: 10.1109/icassp49660.2025.10890328
-  url: https://doi.org/10.1109/icassp49660.2025.10890328
-  openalex_id: W4408354809
-  citations: 2
-  primary: app-multimodal
-  secondary: []
-  flags: []
-  confidence: 8
   curated: false
   landmark: false
   note: null
@@ -9235,31 +9561,6 @@
   flags:
   - training-free
   confidence: 7
-  curated: false
-  landmark: false
-  note: null
-  verified: true
-- title: 'FastDraft: How to Train Your Draft'
-  year: 2024
-  date: '2024-11-17'
-  authors:
-  - Ofir Zafrir
-  - Igor Margulis
-  - Dorin Shteyman
-  - Shira Guskin
-  - Guy Boudoukh
-  venue: null
-  arxiv: '2411.11055'
-  doi: 10.18653/v1/2025.findings-acl.1156
-  url: https://doi.org/10.18653/v1/2025.findings-acl.1156
-  openalex_id: W4412887755
-  citations: 0
-  primary: app-domain
-  secondary:
-  - draft-independent
-  - sys-edge
-  flags: []
-  confidence: 6
   curated: false
   landmark: false
   note: null
@@ -16841,34 +17142,6 @@
   landmark: false
   note: null
   verified: true
-- title: 'Speculative Actions: A Lossless Framework for Faster Agentic Systems'
-  year: 2025
-  date: '2025-10-05'
-  authors:
-  - Naimeng Ye
-  - Ahuja, Arnav
-  - Georgios Liargkovas
-  - Y. Lu
-  - Kostis Kaffes
-  - Tianyi Peng
-  venue: arXiv (Cornell University)
-  arxiv: '2510.04371'
-  doi: 10.48550/arxiv.2510.04371
-  url: https://arxiv.org/abs/2510.04371
-  openalex_id: W4414971537
-  citations: 0
-  primary: verify-lossless
-  secondary:
-  - verify-relaxed
-  - app-agents
-  - verify-tree
-  flags:
-  - lossless
-  confidence: 4
-  curated: false
-  landmark: false
-  note: null
-  verified: true
 - title: Speculative Decoding Across Languages
   year: 2026
   date: '2026-05-28'
@@ -17156,30 +17429,6 @@
   openalex_id: W7125351255
   citations: 0
   primary: theory-analysis
-  secondary: []
-  flags: []
-  confidence: 7
-  curated: false
-  landmark: false
-  note: null
-  verified: true
-- title: 'Speculative Diffusion Decoding: Accelerating Language Generation through Diffusion'
-  year: 2024
-  date: '2024-08-10'
-  authors:
-  - Jacob K. Christopher
-  - Brian R. Bartoldson
-  - Ben-Nun, Tal
-  - Cardei, Michael
-  - Kailkhura, Bhavya
-  - Fioretto, Ferdinando
-  venue: arXiv (Cornell University)
-  arxiv: '2408.05636'
-  doi: 10.48550/arxiv.2408.05636
-  url: http://arxiv.org/abs/2408.05636
-  openalex_id: W4402502794
-  citations: 0
-  primary: app-diffusion
   secondary: []
   flags: []
   confidence: 7
@@ -18804,38 +19053,6 @@
   - app-reasoning
   flags: []
   confidence: 4
-  curated: false
-  landmark: false
-  note: null
-  verified: true
-- title: 'TurboSpec: Closed-loop Speculation Control System for Optimizing LLM Serving Goodput'
-  year: 2024
-  date: '2024-06-20'
-  authors:
-  - Xiaoxuan Liu
-  - Park, Jongseok
-  - Langxiang Hu
-  - Woosuk Kwon
-  - Zhuohan Li
-  - Zhang, Chen
-  - Du, Kuntai
-  - Xiangxi Mo
-  - You, Kaichao
-  - Alvin Cheung
-  - Zhijie Deng
-  - Ion Stoica
-  - Hao Zhang
-  venue: arXiv (Cornell University)
-  arxiv: '2406.14066'
-  doi: 10.48550/arxiv.2406.14066
-  url: http://arxiv.org/abs/2406.14066
-  openalex_id: W4399911469
-  citations: 0
-  primary: sys-batching
-  secondary: []
-  flags:
-  - adaptive
-  confidence: 7
   curated: false
   landmark: false
   note: null
